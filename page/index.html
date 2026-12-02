@@ -1,6 +1,16 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>臺灣三萬年：台灣歷史地圖</title>
+<meta name="description" content="從三萬年前的冰期海岸到今天的村里，八個年代在同一張互動地圖上：史前遺址、荷蘭與明鄭的社、清代縣界與人口、日治街庄。點一個地方，看它每個年代的樣子。">
+<link rel="canonical" href="https://yojuhsu.com/taiwan-30000-years-map">
+<meta property="og:url" content="https://yojuhsu.com/taiwan-30000-years-map">
+<meta property="og:type" content="website">
+<meta property="og:title" content="台灣歷史地圖：三萬年的史前文化與遺址，一張互動地圖看完｜臺灣三萬年">
+<meta property="og:description" content="從三萬年前的冰期海岸到今天的村里，八個年代在同一張互動地圖上：史前遺址、荷蘭與明鄭的社、清代縣界與人口、日治街庄。點一個地方，看它每個年代的樣子。">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@31c70409a0a784e66e3c7dd08c68605e5053162d/img/og_1200x630.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:locale" content="zh_TW">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap">
 <style>
@@ -142,7 +152,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <div class="tlw"><svg id="tl" role="img" aria-label="三萬年時間尺，標出現在看的年代"></svg><div id="yrow" hidden><button id="yp" aria-label="上一年">◀</button><input type="range" id="yr" step="1"><button id="yn" aria-label="下一年">▶</button><span id="yl"></span></div></div>
 <div class="stops" id="stops"></div>
 <div id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT"><div class="card">
-<div class="pics"><img class="girl" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@423f92b0ce50351204e8477641dfb45d8cbff94e/img/girl_run_a.webp" alt="追著小黑跑的少女" width="760" height="829"><img class="dog" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@423f92b0ce50351204e8477641dfb45d8cbff94e/img/dog_run_a.webp" alt="叼著手環繩子跑的小黑" width="760" height="303"></div>
+<div class="pics"><img class="girl" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@31c70409a0a784e66e3c7dd08c68605e5053162d/img/girl_run_a.webp" alt="追著小黑跑的少女" width="760" height="829"><img class="dog" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@31c70409a0a784e66e3c7dd08c68605e5053162d/img/dog_run_a.webp" alt="叼著手環繩子跑的小黑" width="760" height="303"></div>
 <h2 id="introT">小黑跑進了三萬年</h2>
 <p class="lead">1990 年，十三行的考古現場。少女的手環斷了，小黑狗叼著繩子跑掉，一路跑進這張地圖。</p>
 <ol>
@@ -157,7 +167,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <div id="banner"><div><div class="by"></div><div class="bt"></div><div class="bs"></div></div></div>
 <aside id="drawer"></aside>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@423f92b0ce50351204e8477641dfb45d8cbff94e/data_lite.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@31c70409a0a784e66e3c7dd08c68605e5053162d/data_lite.js"></script>
 <script>
 // 追蹤（八之七；口徑：08_上線準備_20261202/06_追蹤口徑_分析與洞察定案_20261202.md v1）
 // ?noga=1 寫在查詢字或井號最後都認，存 sessionStorage，整個分頁不載入 gtag。
