@@ -301,7 +301,7 @@ function story(i){const h=D.hexes[i],[a,b]=h,RR=8,S={};
   S.jp=YS.map((Y,k)=>{const v=Y.hex[i];return {y:YN[k],d:v&&v!==-1?v[0]:null,u:v&&v!==-1?Y.units[v[2]].n:null,fan:v===-1};});
   S.pw=PW.map(Y=>{const v=Y.hex[i];return {y:Y.y,d:v&&v!==-1?v[0]:null,u:v&&v!==-1?Y.units[v[2]].n:null,lv:Y.level};});
   const nv=NOW.hex[i]; S.now={d:h[5],u:nv?NOW.units[nv[2]].n:null};
-  const m=S.now.u&&/^(.+?[縣市])(.+?[區鄉鎮市])/.exec(S.now.u); S.place=here()?here().n:(m?m[1]+m[2]:(S.jp.find(x=>x.u)||{}).u||'這一格');
+  const m=S.now.u&&/^(.+?[縣市])(.+?[區鄉鎮市])/.exec(S.now.u); S.place=here()?here().n:(m?townName(S.now.u):(S.jp.find(x=>x.u)||{}).u||'這一格');
   return S;}
 // ---- 地形變化的文字說明（版本 22）：範圍還沒畫的，先用文字交代，附出處 ----
 const BASIN=new Set(['臺北市中正區','臺北市大同區','臺北市中山區','臺北市松山區','臺北市大安區','臺北市萬華區','臺北市信義區','臺北市士林區','臺北市北投區','臺北市內湖區','臺北市南港區','臺北市文山區','新北市板橋區','新北市三重區','新北市中和區','新北市永和區','新北市新莊區','新北市蘆洲區','新北市五股區']);
@@ -409,7 +409,7 @@ function localHead(k,S){const y=curYear();
     if(on.length)return [on[0].n+(on.length>1?' 等 '+on.length+' 處':''),yTxt(y)+'有人活動'+(on[0].f.length?'；這處遺址各時期合計出土'+on[0].f.slice(0,3).join('、'):'')];
     return S.sites.length?[preWord(S,y),yTxt(y)+'；'+S.sites[0].n+'是距今 '+fmt(S.sites[0].from)+' 到 '+fmt(S.sites[0].to)+' 年']:['附近 8 公里沒有法定遺址','不代表沒有人住過，是沒有指定的遺址'];}
   if(k==='dutch'){const j=yi.dutch,ps=S.dutch.filter(s=>s.p[j]>0);
-    if(ps.length)return [zh(ps[0])+(ps.length>1?' 等 '+ps.length+' 社':''),H.years[j]+' 年 '+fmt(ps.reduce((t,s)=>t+s.p[j],0))+' 人'+(S.deer.length?'，1650 年劃進獵鹿場':'')];
+    if(ps.length)return [zh(ps[0])+(ps.length>1?' 等 '+ps.length+' 社':''),H.years[j]+' 年 '+fmt(ps.reduce((t,s)=>t+s.p[j],0))+' 人'+(S.deer.length?'，1650 年的獵場名單上有這一帶的社':'')];
     if(S.dutch.length)return [zh(S.dutch[0])+(S.dutch.some(s=>s.honly)?' 只記屋數':' 這一年沒有數字'),H.years[j]+' 年戶口表'];
     const hh=D.hexes[sel];if(hh[0]>22.85&&hh[0]<23.45&&hh[1]<120.33)return ['戶口表只記原住民的社','這一帶當時有一部分還是臺江內海；岸上是公司的大員、赤崁市街，住的是漢人與公司人員，不在表內'];
     return ['戶口表沒有記到這裡的社','表只記公司召集得到的社，內山與東部許多社不在表內'];}
@@ -477,7 +477,7 @@ const THREADS=[
   {n:'臺北士林・芝山岩遺址',la:25.103,lo:121.531,k:'pre',h:'到了金屬器時代，蘇澳南邊的漢本同時挖出玉、鐵和瑪瑙。'},
   {n:'宜蘭南澳・漢本遺址',la:24.327,lo:121.767,k:'pre'}]},
  {id:'deer',n:'1650 年的鹿場',stops:[
-  {n:'彰化二林・二林社',la:23.899,lo:120.368,k:'dutch',y:1647,h:'二林社和南邊的諸羅山社，1650 年都被劃進荷蘭人的獵鹿場。'},
+  {n:'彰化二林・二林社',la:23.899,lo:120.368,k:'dutch',y:1647,h:'二林社和南邊的諸羅山社，都在 1650 年荷蘭東印度公司的獵場名單上。'},
   {n:'嘉義市・諸羅山社',la:23.481,lo:120.448,k:'dutch',y:1647,h:'諸羅山社 1647 年 993 人；往南的麻豆社多了將近一半。'},
   {n:'臺南麻豆・麻豆社',la:23.182,lo:120.247,k:'dutch',y:1647,h:'隔壁的蕭壠社人更多，1647 年 1,907 人，是那一年戶口表上有人數的 104 個社裡最多的。'},
   {n:'臺南佳里・蕭壠社',la:23.156,lo:120.180,k:'dutch',y:1647,h:'再往南是新港社，1647 年 980 人。'},
