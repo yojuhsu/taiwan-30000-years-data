@@ -92,6 +92,20 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 .prog{height:3px;background:var(--rule);margin:-14px 0 16px;position:relative}.prog i{position:absolute;left:0;top:0;bottom:0;background:var(--ver);width:0}
 .firsts li{animation:rise .5s both;animation-delay:calc(var(--i,0) * .12s)}
 @keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* 第一次進來的說明卡：少女與小黑 */
+#intro{position:fixed;inset:0;z-index:1300;display:flex;align-items:center;justify-content:center;background:rgba(43,36,28,.42);padding:16px}
+#intro[hidden]{display:none}
+#intro .card{background:var(--paper);border:1.5px solid var(--ink);outline:3px double var(--ink);outline-offset:3px;max-width:460px;width:100%;max-height:calc(100% - 24px);overflow:auto;padding:20px 22px 18px}
+#intro .pics{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:2px 0 8px}#intro .girl{width:46px;height:78px}#intro .dog{width:92px;height:58px}
+#intro h2{margin:2px 0 8px;font-size:24px;font-weight:900;letter-spacing:.08em;color:var(--ver);text-align:center}
+#intro .lead{font-size:14.5px;line-height:1.75;margin:0 0 12px}
+#intro ol{margin:0 0 10px;padding:0;list-style:none;counter-reset:n}
+#intro li{counter-increment:n;display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:14px;line-height:1.65;padding:6px 0;border-top:1px dotted var(--rule)}
+#intro li::before{content:counter(n);font-weight:900;color:var(--ver);text-align:center}
+#intro .fine{font-size:11.5px;color:var(--ink3);line-height:1.6;margin:0 0 12px}
+#intro .go{font:inherit;font-size:15px;font-weight:600;width:100%;min-height:44px;background:var(--ver);color:var(--paper);border:0;cursor:pointer;letter-spacing:.08em}
+#intro .self{font:inherit;font-size:13px;width:100%;min-height:44px;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer}
+.how{font:inherit;font-size:12px;background:none;border:1px solid var(--ink);color:var(--ink);padding:0 10px;min-height:44px;margin-top:6px;cursor:pointer;letter-spacing:.08em}
 /* 手機抽屜的把手（電腦版不顯示） */
 .grab{display:none}
 /* 走完一條線的小卡 */
@@ -117,16 +131,29 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
  .leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}
  .tlw{left:8px;right:8px;bottom:calc(46vh + 52px)}#tl{display:none}#yl{min-width:0;font-size:12px}
  .stops{left:8px;right:8px;bottom:calc(46vh + 8px);grid-template-columns:repeat(8,1fr);overflow-x:visible}.stops .lg{display:none}.stops .sh{display:inline}
- .cart{top:8px;left:8px;padding:6px 10px;max-width:230px}.cart h1{font-size:17px}.cart p{font-size:11.5px;line-height:1.5;margin-top:2px}.cart p a{display:none}
+ .cart{top:8px;left:8px;padding:6px 10px;max-width:230px}.how{margin-top:4px}.cart p{display:none}.cart h1{font-size:17px}.cart p{font-size:11.5px;line-height:1.5;margin-top:2px}.cart p a{display:none}
  .place{font-size:24px}.big .n{font-size:32px}
  #banner{right:0;top:auto;bottom:calc(46vh + 112px)}#banner>div{min-width:0;padding:8px 18px}#banner .bt{font-size:21px}#banner .bs{font-size:12.5px}
  .stops b{font-size:12px;white-space:nowrap}.stops small{display:none}.stops button{padding:6px 2px;min-height:44px}
 }
 </style></head><body>
 <div id="map"></div>
-<div class="cart"><h1>臺灣三萬年<span class="sub">台灣歷史地圖</span></h1><div id="seen" class="seen"></div><p>點任何一格，看那塊地的三萬年。紅框方章是故事站，播完會蓋章。墨線的格子是那個時代沒有紀錄的地方。</p></div>
+<div class="cart"><h1>臺灣三萬年<span class="sub">台灣歷史地圖</span></h1><div id="seen" class="seen"></div><p>點任何一格，看那塊地的三萬年。紅框方章是故事站，播完會蓋章。墨線的格子是那個時代沒有紀錄的地方。</p><button class="how" id="how">怎麼玩</button></div>
 <div class="tlw"><svg id="tl" role="img" aria-label="三萬年時間尺，標出現在看的年代"></svg><div id="yrow" hidden><button id="yp" aria-label="上一年">◀</button><input type="range" id="yr" step="1"><button id="yn" aria-label="下一年">▶</button><span id="yl"></span></div></div>
 <div class="stops" id="stops"></div>
+<div id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT"><div class="card">
+<div class="pics"><svg class="girl" viewBox="0 0 60 100" aria-hidden="true"><g fill="var(--ink)"><circle cx="30" cy="16" r="10"/><path d="M38 12c8 2 10 10 7 17-2-5-5-8-9-9z"/><path d="M22 30h16l8 34H14z"/><path d="M38 34l14 10-2 3-14-8z"/><path d="M22 34L12 50l3 2 9-13z"/><rect x="20" y="63" width="5" height="30"/><rect x="35" y="63" width="5" height="30"/></g><circle cx="51" cy="46" r="3.2" fill="none" stroke="var(--ver)" stroke-width="1.6"/></svg><svg class="dog" viewBox="0 0 100 64" aria-hidden="true"><g fill="#161210"><ellipse cx="46" cy="34" rx="26" ry="12"/><circle cx="76" cy="22" r="10"/><path d="M70 14l-2-12 9 9z"/><path d="M84 22l12 3-2 6-11-2z"/><path d="M22 30c-8-4-12-12-10-20 4 6 8 10 14 12z"/><rect x="26" y="40" width="5" height="20" rx="2"/><rect x="36" y="42" width="5" height="18" rx="2"/><rect x="56" y="42" width="5" height="18" rx="2"/><rect x="65" y="40" width="5" height="20" rx="2"/></g><path d="M68 28q8 4 15 0" fill="none" stroke="var(--ver)" stroke-width="3"/><path d="M94 27q4 6 0 12" fill="none" stroke="#8a7f6c" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="94" cy="41" r="2.4" fill="#4f8c8a"/></svg></div>
+<h2 id="introT">小黑跑進了三萬年</h2>
+<p class="lead">1990 年，十三行的考古現場。少女的手環斷了，小黑狗叼著繩子跑掉，一路跑進這張地圖。</p>
+<ol>
+<li><span>點地圖上任何一格，就會列出那塊地從冰期到今天的八個時代。</span></li>
+<li><span>按「播放這裡的三萬年」，跟著小黑從三萬年前走到今天，大約 30 秒。</span></li>
+<li><span>紅框方章是小黑停過的故事站。播完會蓋章，走完一條線可以分享給朋友。</span></li>
+<li><span>想自己慢慢看，就按八個時代的按鈕，或拉年份。</span></li>
+</ol>
+<p class="fine">少女和小黑是故事裡的角色。地圖上的人數、遺址與地形都有出處，寫在頁尾。</p>
+<button class="go" id="introGo">跟著小黑出發</button><button class="self" id="introSelf">我自己逛</button>
+</div></div>
 <div id="banner"><div><div class="by"></div><div class="bt"></div><div class="bs"></div></div></div>
 <aside id="drawer"></aside>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -506,6 +533,12 @@ function wireGrab(){const g=document.getElementById('grab'),dr=document.getEleme
   g.addEventListener('touchmove',e=>{if(y0==null)return;const dy=y0-e.touches[0].clientY;if(Math.abs(dy)>6)moved=true;dr.style.height=Math.max(120,Math.min(innerHeight-56,h0+dy))+'px';e.preventDefault();},{passive:false});
   g.addEventListener('touchend',()=>{if(y0==null)return;const h=dr.getBoundingClientRect().height;dr.classList.remove('drag');dr.style.height='';y0=null;if(moved)sheet(h>innerHeight*.6);});}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a');if(!a)return;if(a.dataset.t)track('tw30k_detail_click',{position:a.dataset.t},true);else if(a.dataset.intro)track('tw30k_intro_click',{position:a.dataset.intro},true);});
+// 說明卡：第一次進來自動打開；左上「怎麼玩」可以再打開
+function openIntro(after){const box=document.getElementById('intro');box.hidden=false;const close=()=>{box.hidden=true;try{localStorage.setItem('tw30k_intro','1');}catch(e){}if(after){const f=after;after=null;f();}};
+  document.getElementById('introGo').onclick=close;document.getElementById('introSelf').onclick=()=>{after=null;close();};
+  box.onclick=e=>{if(e.target===box)close();};document.getElementById('introGo').focus();}
+document.getElementById('how').onclick=()=>openIntro(null);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.getElementById('intro');if(!b.hidden)b.querySelector('.go').click();}});
 const SHORT={ice:'冰期',pre:'史前',dutch:'荷蘭',mz:'明鄭',qing:'清代',jp:'日治',pw:'戰後',now:'今天'};
 const sb=document.getElementById('stops');STOPS.forEach(s=>{const b=document.createElement('button');b.dataset.k=s.k;b.innerHTML='<b><span class="lg">'+s.n+'</span><span class="sh">'+SHORT[s.k]+'</span></b><small>'+s.t+'</small>';b.onclick=()=>{track('tw30k_stop_click',{position:s.k});stopPlay();setStop(s.k,true);};sb.appendChild(b);});
 map.on('click',e=>{let best=-1,bd=1e9;D.hexes.forEach((h,i)=>{const d=((h[0]-e.latlng.lat)*KLAT)**2+((h[1]-e.latlng.lng)*KLON)**2;if(d<bd){bd=d;best=i;}});if(bd>R*R*1.2||D.hexes[best][4]<.5)return;track('tw30k_cell_click',{place:placeOf(best)});stopPlay();sheet(false);sel=best;justPlayed=false;const cc=eightCards(story(sel)).find(c=>c.k===cur);if(cc&&!cc.v){setStop('now');return;}drawMarks(cur);render();ui();});
@@ -516,6 +549,8 @@ let best=-1,bd=1e9;D.hexes.forEach((h,i)=>{const d=((h[0]-la)*KLAT)**2+((h[1]-lo
 const fit=()=>map.fitBounds([[21.85,119.3],[25.35,122.1]],{animate:false,paddingTopLeft:[0,20],paddingBottomRight:[0,window.innerWidth>820?170:60]});const sz=map.getSize();if(sz.x&&sz.y)fit();else map.once('resize',fit);
 drawSeals();window.__s=map;track('tw30k_ready');
 if(m0){const st=ALL.find(x=>x.cell===sel);if(st)selStop=st;setStop(k0);if(m0[5]){playFrom='link';play();}}
-else{const THIN=new Set(['jade0','grow1','grow2','grow3']),OPEN=ALL.filter(x=>!THIN.has(x.id)),s=OPEN[Math.floor(Math.random()*OPEN.length)];selStop=s;sel=s.cell;setStop('now');setTimeout(()=>{if(!playing&&sel===s.cell){playFrom='auto';play();}},1200);}
+else{const THIN=new Set(['jade0','grow1','grow2','grow3']),OPEN=ALL.filter(x=>!THIN.has(x.id)),s=OPEN[Math.floor(Math.random()*OPEN.length)];selStop=s;sel=s.cell;setStop('now');const go=()=>setTimeout(()=>{if(!playing&&sel===s.cell){playFrom='auto';play();}},1200);
+  let seenIntro=false;try{seenIntro=localStorage.getItem('tw30k_intro')==='1';}catch(e){}
+  if(seenIntro)go();else openIntro(go);}
 })();
 </script></body></html>
