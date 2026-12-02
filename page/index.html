@@ -96,7 +96,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 #intro{position:fixed;inset:0;z-index:1300;display:flex;align-items:center;justify-content:center;background:rgba(43,36,28,.42);padding:16px}
 #intro[hidden]{display:none}
 #intro .card{background:var(--paper);border:1.5px solid var(--ink);outline:3px double var(--ink);outline-offset:3px;max-width:460px;width:100%;max-height:calc(100% - 24px);overflow:auto;padding:20px 22px 18px}
-#intro .pics{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:2px 0 8px}#intro .girl{width:46px;height:78px}#intro .dog{width:92px;height:58px}
+#intro .pics{display:flex;align-items:flex-end;justify-content:center;gap:18px;margin:2px 0 8px}#intro .girl{width:auto;height:118px}#intro .dog{width:auto;height:64px;margin-bottom:4px}
 #intro h2{margin:2px 0 8px;font-size:24px;font-weight:900;letter-spacing:.08em;color:var(--ver);text-align:center}
 #intro .lead{font-size:14.5px;line-height:1.75;margin:0 0 12px}
 #intro ol{margin:0 0 10px;padding:0;list-style:none;counter-reset:n}
@@ -142,7 +142,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <div class="tlw"><svg id="tl" role="img" aria-label="三萬年時間尺，標出現在看的年代"></svg><div id="yrow" hidden><button id="yp" aria-label="上一年">◀</button><input type="range" id="yr" step="1"><button id="yn" aria-label="下一年">▶</button><span id="yl"></span></div></div>
 <div class="stops" id="stops"></div>
 <div id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT"><div class="card">
-<div class="pics"><svg class="girl" viewBox="0 0 60 100" aria-hidden="true"><g fill="var(--ink)"><circle cx="30" cy="16" r="10"/><path d="M38 12c8 2 10 10 7 17-2-5-5-8-9-9z"/><path d="M22 30h16l8 34H14z"/><path d="M38 34l14 10-2 3-14-8z"/><path d="M22 34L12 50l3 2 9-13z"/><rect x="20" y="63" width="5" height="30"/><rect x="35" y="63" width="5" height="30"/></g><circle cx="51" cy="46" r="3.2" fill="none" stroke="var(--ver)" stroke-width="1.6"/></svg><svg class="dog" viewBox="0 0 100 64" aria-hidden="true"><g fill="#161210"><ellipse cx="46" cy="34" rx="26" ry="12"/><circle cx="76" cy="22" r="10"/><path d="M70 14l-2-12 9 9z"/><path d="M84 22l12 3-2 6-11-2z"/><path d="M22 30c-8-4-12-12-10-20 4 6 8 10 14 12z"/><rect x="26" y="40" width="5" height="20" rx="2"/><rect x="36" y="42" width="5" height="18" rx="2"/><rect x="56" y="42" width="5" height="18" rx="2"/><rect x="65" y="40" width="5" height="20" rx="2"/></g><path d="M68 28q8 4 15 0" fill="none" stroke="var(--ver)" stroke-width="3"/><path d="M94 27q4 6 0 12" fill="none" stroke="#8a7f6c" stroke-width="1.2" stroke-dasharray="2 2"/><circle cx="94" cy="41" r="2.4" fill="#4f8c8a"/></svg></div>
+<div class="pics"><img class="girl" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@423f92b0ce50351204e8477641dfb45d8cbff94e/img/girl_run_a.webp" alt="追著小黑跑的少女" width="760" height="829"><img class="dog" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@423f92b0ce50351204e8477641dfb45d8cbff94e/img/dog_run_a.webp" alt="叼著手環繩子跑的小黑" width="760" height="303"></div>
 <h2 id="introT">小黑跑進了三萬年</h2>
 <p class="lead">1990 年，十三行的考古現場。少女的手環斷了，小黑狗叼著繩子跑掉，一路跑進這張地圖。</p>
 <ol>
@@ -157,7 +157,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <div id="banner"><div><div class="by"></div><div class="bt"></div><div class="bs"></div></div></div>
 <aside id="drawer"></aside>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@546bca0409b3c105d654aaf543a5da682f7a55d8/data_lite.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@423f92b0ce50351204e8477641dfb45d8cbff94e/data_lite.js"></script>
 <script>
 // 追蹤（八之七；口徑：08_上線準備_20261202/06_追蹤口徑_分析與洞察定案_20261202.md v1）
 // ?noga=1 寫在查詢字或井號最後都認，存 sessionStorage，整個分頁不載入 gtag。
