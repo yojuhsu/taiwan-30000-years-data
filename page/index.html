@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>臺灣三萬年：台灣歷史地圖</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap">
+<style>
+:root{--paper:#f1e8d4;--paper2:#e9dec4;--ink:#2b241c;--ink2:#5c5244;--ink3:#8a7f6c;--rule:#b9ab8e;--ver:#a8342a;--sea:#dbe0d2}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif}
+#map{position:absolute;top:0;left:0;bottom:0;right:420px;background:var(--sea)}
+.leaflet-container{background:var(--sea);font-family:inherit}
+.leaflet-control-attribution{background:rgba(241,232,212,.85)!important;color:var(--ink3)!important;font-size:10px}
+.leaflet-control-attribution a{color:var(--ink2)!important}
+.leaflet-bar a{background:var(--paper);color:var(--ink);border-color:var(--rule)}
+/* 左上的圖名框 */
+.cart{position:absolute;z-index:500;top:14px;left:14px;padding:10px 16px 9px;background:var(--paper);border:1px solid var(--ink);outline:3px double var(--ink);outline-offset:3px;max-width:300px}
+.cart h1{margin:0;font-size:22px;font-weight:900;letter-spacing:.12em}.cart h1 .sub{font-size:12px;font-weight:600;letter-spacing:.2em;color:var(--ink3);margin-left:8px}
+.cart p{margin:3px 0 0;font-size:12.5px;color:var(--ink2);letter-spacing:.04em}
+/* 下方八站 */
+.stops{position:absolute;z-index:500;left:14px;right:434px;bottom:14px;display:grid;grid-template-columns:repeat(8,1fr);background:var(--paper);border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink)}
+.tlw{position:absolute;z-index:500;left:14px;right:434px;bottom:62px;background:var(--paper);border-top:1.5px solid var(--ink);padding:4px 0 0}
+#tl{display:block;width:100%;height:58px}#tl text{font-size:10px;fill:var(--ink3);font-family:inherit}
+#yrow{display:flex;align-items:center;gap:8px;padding:2px 10px 6px}#yrow[hidden]{display:none}
+#yrow button{font:inherit;font-size:13px;background:none;border:1px solid var(--ink);color:var(--ink);width:26px;height:24px;cursor:pointer;padding:0}
+#yr{flex:1;accent-color:#a8342a}#yl{font-size:13px;font-weight:600;min-width:220px;text-align:right;font-variant-numeric:tabular-nums}
+.stops button{font:inherit;background:none;border:0;border-left:1px solid var(--rule);padding:7px 4px 6px;cursor:pointer;color:var(--ink2);text-align:center;line-height:1.25}
+.stops button:first-child{border-left:0}
+.stops b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
+.stops small{font-size:10.5px;letter-spacing:.02em}
+.stops .sh{display:none}
+.stops button.on{background:var(--ink);color:var(--paper)}.stops button.on b{color:var(--paper)}
+/* 右側抽屜 */
+#drawer{position:absolute;top:0;right:0;bottom:0;width:420px;overflow:auto;background:var(--paper);border-left:1.5px solid var(--ink);box-shadow:inset 4px 0 0 var(--paper),inset 5px 0 0 var(--rule);padding:22px 24px 30px}
+.kicker{font-size:11.5px;color:var(--ink3);letter-spacing:.18em}
+.place{font-size:30px;font-weight:900;margin:4px 0 8px;letter-spacing:.06em;line-height:1.2}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tag{font-size:12px;padding:2px 8px;border:1px solid var(--ink);color:var(--ink);letter-spacing:.06em}
+.tag.v{border-color:var(--ver);color:var(--ver)}
+.big{display:flex;align-items:baseline;gap:8px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:10px 0 9px;margin-bottom:4px}
+.big .n{font-size:40px;font-weight:900;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.01em}
+.big .u{font-size:13px;color:var(--ink2)}
+.cap{font-size:12.5px;color:var(--ink2);margin:0 0 18px;line-height:1.6}
+h3{font-size:13px;font-weight:600;letter-spacing:.2em;margin:18px 0 8px;color:var(--ink);display:flex;align-items:center;gap:8px}
+h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
+.eight{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink);border-left:1px solid var(--ink)}
+.st{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:7px 6px 8px;cursor:pointer;min-height:86px;position:relative;background:var(--paper)}
+.st .nm{font-size:12px;font-weight:600;letter-spacing:.05em}
+.st .yr{font-size:10px;color:var(--ink3)}
+.st .vl{font-size:11.5px;line-height:1.35;margin-top:4px;color:var(--ink)}
+.st svg{position:absolute;right:5px;top:6px}
+.st.none{background:repeating-linear-gradient(135deg,transparent 0 5px,rgba(43,36,28,.07) 5px 6px)}
+.st.none .vl{color:var(--ink3)}
+.st.on{outline:2px solid var(--ver);outline-offset:-2px}
+.firsts{list-style:none;margin:0;padding:0}
+.firsts li{display:grid;grid-template-columns:82px 1fr;gap:10px;padding:7px 0;border-bottom:1px dotted var(--rule);font-size:13px;line-height:1.5}
+.firsts .y{font-weight:900;font-size:14px;color:var(--ver);text-align:right;font-variant-numeric:tabular-nums}
+#chart text{font-size:10px;fill:var(--ink3);font-family:inherit}
+.src a{color:var(--ver)}.src.stat{margin-top:8px}.src.stat b{color:var(--ink2);font-weight:600}.src{font-size:10.5px;color:var(--ink3);line-height:1.6;margin-top:16px;border-top:1px solid var(--rule);padding-top:8px}
+.hint{font-size:12.5px;color:var(--ink2);line-height:1.7}
+.leaflet-marker-icon.ic{background:none;border:0}
+.seal{background:none;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center}.seal i{display:block;width:16px;height:16px;background:var(--paper);border:2px solid var(--ver)}.seal.on i{background:var(--ver)}
+.seen{font-size:12px;color:var(--ver);font-weight:600;letter-spacing:.06em;margin-top:3px}
+.next{border:1.5px solid var(--ver);padding:10px 12px 12px;margin:-6px 0 16px;background:#f6eedc}.next.pulse{animation:glow 1.2s 2}
+@keyframes glow{50%{box-shadow:0 0 0 4px rgba(168,52,42,.25)}}
+.next .nn{display:block;letter-spacing:.04em;color:var(--ink3);font-size:11px;margin-top:2px}
+.next .nk{font-size:11px;letter-spacing:.16em;color:var(--ver)}.next p{margin:4px 0 9px;font-size:14.5px;line-height:1.65}
+.next button{font:inherit;font-size:14px;font-weight:600;width:100%;min-height:44px;padding:8px;background:var(--ver);color:var(--paper);border:0;cursor:pointer;letter-spacing:.06em}
+.next button.lite{background:none;color:var(--ink2);font-weight:400;font-size:12.5px;padding:6px 0 0;min-height:44px;text-decoration:underline}
+.ter{border-left:3px solid #4f6f8c;background:#e7e6da;padding:7px 10px;margin:-6px 0 16px;font-size:13px;line-height:1.65}.ter b{display:block;font-size:11px;letter-spacing:.2em;color:#4f6f8c;margin-bottom:2px}
+.clab{background:none;border:0;color:var(--ink);font-size:11.5px;white-space:nowrap;text-shadow:0 0 3px #f1e8d4,0 0 3px #f1e8d4}
+.flab{background:none;border:0;color:#a8342a;font-size:12px;font-weight:600;white-space:nowrap;text-shadow:0 0 3px #f1e8d4,0 0 3px #f1e8d4}
+.llab{background:none;border:0;color:#2f4f6c;font-size:13px;font-weight:900;white-space:nowrap;text-align:center;text-shadow:0 0 3px #f1e8d4,0 0 3px #f1e8d4,0 0 3px #f1e8d4}.llab span{font-size:10.5px;font-weight:400}
+.oldbtn{font:inherit;font-size:12.5px;min-height:44px;background:var(--paper);border:1.5px solid var(--ink);color:var(--ink);padding:5px 9px;cursor:pointer;margin-top:6px}.oldbtn.on{background:var(--ink);color:var(--paper)}
+.pin{background:none;border:0}.pin i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border:3px solid var(--ver);border-radius:50%;animation:ping 1s 2}.pin b{position:absolute;left:18px;top:-12px;white-space:nowrap;background:var(--paper);border:1.5px solid var(--ver);color:var(--ver);font-size:14px;padding:2px 8px}
+@keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:.3}}
+.call{background:none;border:0}.call>div{background:var(--paper);border:1.5px solid var(--ink);box-shadow:3px 3px 0 rgba(43,36,28,.18);padding:6px 9px 5px;width:max-content;max-width:230px;animation:rise .4s both}
+.call.m>div{transform:translateX(-50%);max-width:200px;animation:none}
+.call b{display:block;font-size:10.5px;letter-spacing:.16em;color:var(--ink3);margin-bottom:3px}
+.call ul{list-style:none;margin:0;padding:0}.call li{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;line-height:1.55;color:var(--ink)}.call li svg{flex:none}
+.call li.more{font-size:11px;font-weight:400;color:var(--ink3)}
+.ic svg{animation:pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d,0s)}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+#banner{position:absolute;z-index:600;left:0;right:420px;top:12%;display:flex;justify-content:center;pointer-events:none;opacity:0;transition:opacity .35s}
+#banner.on{opacity:1}
+#banner>div{background:var(--paper);border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:12px 40px 10px;text-align:center;min-width:360px;transform:translateY(8px);transition:transform .5s}
+#banner.on>div{transform:none}
+#banner .by{font-size:12px;color:var(--ink3);letter-spacing:.12em;margin-bottom:4px}
+#banner .bt{font-size:30px;font-weight:900;color:var(--ver);letter-spacing:.06em;line-height:1.25}
+#banner .bs{font-size:14px;color:var(--ink);margin-top:4px;letter-spacing:.04em}
+.play{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;font:inherit;font-size:15px;font-weight:600;letter-spacing:.12em;padding:9px 12px;margin:0 0 16px;background:var(--ink);color:var(--paper);border:0;cursor:pointer;justify-content:center}
+.play.on{background:var(--ver)}
+.prog{height:3px;background:var(--rule);margin:-14px 0 16px;position:relative}.prog i{position:absolute;left:0;top:0;bottom:0;background:var(--ver);width:0}
+.firsts li{animation:rise .5s both;animation-delay:calc(var(--i,0) * .12s)}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* 手機抽屜的把手（電腦版不顯示） */
+.grab{display:none}
+/* 走完一條線的小卡 */
+.done{border:3px double var(--ver);padding:14px 14px 12px;margin:-6px 0 16px;background:var(--paper);text-align:center}
+.done .dk{font-size:11px;letter-spacing:.3em;color:var(--ink3)}
+.done .dt{font-size:24px;font-weight:900;color:var(--ver);letter-spacing:.08em;margin:4px 0 6px}
+.done .ds{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.done .ds i{display:block;width:18px;height:18px;background:var(--ver);border:2px solid var(--ver);box-shadow:inset 0 0 0 2px var(--paper)}
+.done ol{list-style:none;margin:0 0 10px;padding:0;font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.done .dn{font-size:11px;color:var(--ink3);margin:0 0 10px}
+.done button{font:inherit;font-size:14px;font-weight:600;width:100%;min-height:44px;padding:8px;background:var(--ink);color:var(--paper);border:0;cursor:pointer;letter-spacing:.06em}
+.done .cp{font-size:12px;color:var(--ver);min-height:1.2em;margin-top:6px}
+.finds{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.finds span{font-size:10.5px;border:1px solid var(--ink3);padding:0 4px;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.ic svg,.firsts li{animation:none}#banner,#banner>div{transition:none}}
+@media (max-width:820px){
+ #map{right:0;bottom:46vh}
+ #drawer{top:auto;height:46vh;width:auto;left:0;border-left:0;border-top:1.5px solid var(--ink);box-shadow:none;padding:0 16px 24px;z-index:1100;transition:height .25s}
+ #drawer.full{height:calc(100% - 56px);box-shadow:0 -6px 18px rgba(43,36,28,.25)}
+ #drawer.drag{transition:none}
+ .grab{display:flex;position:sticky;top:0;z-index:2;align-items:center;justify-content:center;gap:8px;width:calc(100% + 32px);margin:0 -16px 10px;min-height:44px;background:var(--paper);border:0;border-bottom:1px solid var(--rule);font:inherit;font-size:12px;color:var(--ink3);letter-spacing:.12em;cursor:pointer;touch-action:none}
+ .grab::before{content:"";width:40px;height:4px;background:var(--ink3);border-radius:2px}
+ #yrow button{width:44px;height:44px}#yr{height:44px}
+ .leaflet-touch .leaflet-bar a{width:44px;height:44px;line-height:44px}
+ .tlw{left:8px;right:8px;bottom:calc(46vh + 52px)}#tl{display:none}#yl{min-width:0;font-size:12px}
+ .stops{left:8px;right:8px;bottom:calc(46vh + 8px);grid-template-columns:repeat(8,1fr);overflow-x:visible}.stops .lg{display:none}.stops .sh{display:inline}
+ .cart{top:8px;left:8px;padding:6px 10px;max-width:230px}.cart h1{font-size:17px}.cart p{font-size:11.5px;line-height:1.5;margin-top:2px}.cart p a{display:none}
+ .place{font-size:24px}.big .n{font-size:32px}
+ #banner{right:0;top:auto;bottom:calc(46vh + 112px)}#banner>div{min-width:0;padding:8px 18px}#banner .bt{font-size:21px}#banner .bs{font-size:12.5px}
+ .stops b{font-size:12px;white-space:nowrap}.stops small{display:none}.stops button{padding:6px 2px;min-height:44px}
+}
+</style></head><body>
+<div id="map"></div>
+<div class="cart"><h1>臺灣三萬年<span class="sub">台灣歷史地圖</span></h1><div id="seen" class="seen"></div><p>點任何一格，看那塊地的三萬年。紅框方章是故事站，播完會蓋章。墨線的格子是那個時代沒有紀錄的地方。</p></div>
+<div class="tlw"><svg id="tl" role="img" aria-label="三萬年時間尺，標出現在看的年代"></svg><div id="yrow" hidden><button id="yp" aria-label="上一年">◀</button><input type="range" id="yr" step="1"><button id="yn" aria-label="下一年">▶</button><span id="yl"></span></div></div>
+<div class="stops" id="stops"></div>
+<div id="banner"><div><div class="by"></div><div class="bt"></div><div class="bs"></div></div></div>
+<aside id="drawer"></aside>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@546bca0409b3c105d654aaf543a5da682f7a55d8/data_lite.js"></script>
+<script>
+// 追蹤（八之七；口徑：08_上線準備_20261202/06_追蹤口徑_分析與洞察定案_20261202.md v1）
+// ?noga=1 寫在查詢字或井號最後都認，存 sessionStorage，整個分頁不載入 gtag。
+// gtag 只在 yojuhsu.com 上載入；本機與預覽只把事件記在 window.__ev，方便驗收。
+const NOGA=(()=>{const hit=/[?&]noga=1\b/.test(location.search)||/[?&]noga=1\b/.test(location.hash);try{if(hit)sessionStorage.setItem('tw30k_noga','1');return sessionStorage.getItem('tw30k_noga')==='1';}catch(e){return hit;}})();
+const GA_ID='G-FNJK50SKQ2',GA_ON=!NOGA&&/(^|\.)yojuhsu\.com$/.test(location.hostname);
+if(GA_ON){window.dataLayer=window.dataLayer||[];window.gtag=function(){window.dataLayer.push(arguments);};window.gtag('js',new Date());window.gtag('config',GA_ID);const g=document.createElement('script');g.async=true;g.src='https://www.googletagmanager.com/gtag/js?id='+GA_ID;document.head.appendChild(g);}
+window.__ev=[];const SENT=new Set();let placeN=0;
+// 同一個事件加值，一次進頁只送一筆；地點最多 20 個
+function track(name,params,beacon){params=params||{};const key=name+'|'+JSON.stringify(params);if(SENT.has(key))return;if(name==='tw30k_cell_click'){if(placeN>=20)return;placeN++;}SENT.add(key);window.__ev.push([name,params]);
+  if(GA_ON&&typeof window.gtag==='function')window.gtag('event',name,beacon?Object.assign({transport_type:'beacon'},params):params);}
+(function(){
+// 資料檔沒有載進來（例如 jsDelivr 連不到）：記一筆 tw30k_load_fail，畫面說明，不往下跑
+if(!window.DATA||!window.EXTRA||!window.NOW||!window.HQ){track('tw30k_load_fail');const dr=document.getElementById('drawer');if(dr)dr.innerHTML='<div class="kicker">載入失敗</div><div class="place">地圖資料沒有載進來</div><p class="hint">請重新整理一次。網路比較慢的時候，資料大約要一點多 MB。</p>';return;}
+const D=window.DATA,H=window.HQ,E=window.EARLY,PW=window.PW,NOW=window.NOW,R=D.meta.r_km,KLAT=110.57,KLON=111.32*Math.cos(23.5*Math.PI/180);
+const YS=[Y1905,Y1920,Y1925,Y1930,Y1935,Y1940,Y1943],YN=[1905,1920,1925,1930,1935,1940,1943];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString();
+const MAIN=(lat,lon)=>lon<119.8+0.8*(lat-25);
+// ---- 圖示：自己畫的剪影，墨色加紙色描邊 ----
+const ICON={
+ site:'<path d="M5 3h6l-1 2c2 1 3 3 3 5 0 3-2 5-5 5s-5-2-5-5c0-2 1-4 3-5z"/>',          // 陶罐：遺址
+ she:'<path d="M2 9 8 3l6 6v5H2z"/>',                                                  // 茅屋：社
+ camp:'<path d="M4 15V2h1v1l8 2-8 3v7z"/>',                                            // 旗：營盤
+ seat:'<path d="M2 15V6h2V4h2v2h1V4h2v2h1V4h2v2h2v9h-4v-4H6v4z"/>',                    // 城門：治所
+ town:'<path d="M2 15V8l4-3 4 3V5l4-3v13z"/>',                                         // 街屋：街庄、鄉鎮
+ book:'<path d="M2 3c2-1 4-1 6 1 2-2 4-2 6-1v11c-2-1-4-1-6 1-2-2-4-2-6-1z"/>',                  // 書：書院
+ deer:'<path d="M4 2l1 3 2-1-1 3h4l3 1v6h-1l-1-4H6l-1 4H4V8L2 6l2-1z"/>',                   // 鹿：獵場
+ wave:'<path d="M1 6c2-2 4-2 6 0s4 2 6 0v3c-2 2-4 2-6 0s-4-2-6 0zM1 11c2-2 4-2 6 0s4 2 6 0v3c-2 2-4 2-6 0s-4-2-6 0z"/>',
+ ice:'<path d="M8 1v14M2 4l12 8M2 12l12-8" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+ none:'<circle cx="8" cy="8" r="5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2"/>'};
+const svgI=(k,s=16,c='var(--ink)')=>'<svg width="'+s+'" height="'+s+'" viewBox="0 0 16 16" style="color:'+c+';fill:'+c+'" aria-hidden="true">'+ICON[k]+'</svg>';
+// 地圖上的圖示：紙色圓底加墨框，放在有顏色的蜂窩上也看得清楚
+const divI=(k,s=18,d=0,o=1)=>{s=Math.round(Math.max(s,14)*1.35);return L.divIcon({className:'ic',iconSize:[s,s],iconAnchor:[s/2,s/2],html:'<svg width="'+s+'" height="'+s+'" viewBox="-3 -3 22 22" style="overflow:visible;opacity:'+o+';--d:'+d.toFixed(2)+'s"><circle cx="8" cy="8" r="10" fill="#f1e8d4" stroke="#2b241c" stroke-width="1.3"/><g transform="translate(8 8) scale(.78) translate(-8 -8)" style="fill:#2b241c">'+ICON[k]+'</g></svg>'});};
+// ---- 地圖 ----
+const map=L.map('map',{zoomControl:false,preferCanvas:true,zoomAnimation:false,fadeAnimation:false,attributionControl:true}).setView([23.75,120.9],8);
+L.control.zoom({position:'topright'}).addTo(map);
+// 當年的原圖（中研院臺灣百年歷史地圖，CC BY-NC）：清代用 1897 二十萬分一圖，日治 1905 到 1920 用 1904 堡圖、1925 到 1940 用 1921 堡圖、1943 用 1944 美軍地形圖
+map.createPane('old');map.getPane('old').style.zIndex=450;
+const OLD={'1897':['JM200K_1897','png','1897 年日治臺灣假製二十萬分一圖'],'1904':['JM20K_1904','jpg','1904 年臺灣堡圖'],'1921':['JM20K_1921','jpg','1921 年臺灣堡圖（大正版）'],'1944':['AM50K_1944','png','1944 年美軍地形圖']};
+const oldTiles={};let oldOn=false;
+const oldKey=()=>cur==='qing'?'1897':cur==='jp'?(curYear()<=1920?'1904':curYear()<=1940?'1921':'1944'):null;
+function oldLayer(k){if(!oldTiles[k]){const [id,f,n]=OLD[k];oldTiles[k]=L.tileLayer('https://gis.sinica.edu.tw/tileserver/file-exists.php?img='+id+'-'+f+'-{z}-{x}-{y}',{pane:'old',opacity:.88,maxZoom:17,attribution:n+'：中研院人社中心 GIS 專題中心（CC BY-NC）'});}return oldTiles[k];}
+const oldBtn=L.control({position:'topright'});oldBtn.onAdd=()=>{const d=L.DomUtil.create('button','oldbtn');d.type='button';L.DomEvent.disableClickPropagation(d);d.onclick=()=>{oldOn=!oldOn;if(oldOn)track('tw30k_oldmap_on');syncOld();};return d;};oldBtn.addTo(map);
+function syncOld(){const k=oldKey(),b=document.querySelector('.oldbtn');Object.values(oldTiles).forEach(l=>map.removeLayer(l));if(!k){b.hidden=true;return;}
+  b.hidden=false;b.textContent=oldOn?'收起原圖':'看當年的原圖（'+OLD[k][2].slice(0,4)+'）';b.classList.toggle('on',oldOn);if(oldOn)oldLayer(k).addTo(map);}map.attributionControl.setPrefix('').addAttribution('資料：文資局、中研院 GIS 專題中心、總督府統計書、戶政司（出處詳見頁尾）');
+const rend=L.canvas({padding:.3});
+function hexPoly(lat,lon){const p=[];for(let k=0;k<6;k++){const a=(60*k+30)*Math.PI/180;p.push([lat-R*Math.sin(a)/KLAT,lon+R*Math.cos(a)/KLON]);}return p;}
+const hexes=D.hexes.map((h,i)=>{const p=L.polygon(hexPoly(h[0],h[1]),{renderer:rend,weight:.6,fillOpacity:1,interactive:false,smoothFactor:0,noClip:true}).addTo(map);p._h=h;p._i=i;return p;});
+// 紙色地形：高度只用很淡的四階，讓人口的顏色當主角
+const LAND=a=>a<100?'#ece1c7':a<500?'#e4d7b8':a<1500?'#d9caa6':'#cdbd97';
+const SEA='#dbe0d2',SHELF='#d3dac9',ICE='#e6d5a8';
+// 人口密度：同一個色相由淺到深（赭到暗紅），刻度跟 index.html 相同
+const DB=[[10,'#ead6ab'],[100,'#dfbb82'],[500,'#cf9157'],[2000,'#b5613a'],[10000,'#8c3a2a'],[1e9,'#5a1f1b']];
+const dcol=d=>{for(const b of DB)if(d<b[0])return b[1];return '#5a1f1b';};
+const INK='#2b241c';
+function inRing(lat,lon,ring){let c=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [ya,xa]=ring[i],[yb,xb]=ring[j];if(((ya>lat)!==(yb>lat))&&(lon<(xb-xa)*(lat-ya)/(yb-ya)+xa))c=!c;}return c;}
+const inP=(lat,lon,rs)=>rs.reduce((c,r)=>inRing(lat,lon,r)?!c:c,false);
+const county=(y,lat,lon)=>{const L_=y==='1685'?E.pop1685:H.pop[y];let c=L_.find(c=>inP(lat,lon,c.rings));
+  if(!c){let bd=1e9;L_.forEach(x=>x.rings.forEach(r=>r.forEach(([a,b])=>{const d=Math.hypot((a-lat)*KLAT,(b-lon)*KLON);if(d<bd&&d<10){bd=d;c=x;}})));}   // 格子中心在海上（澎湖的島與島之間）時，用 10 公里內最近的縣廳
+  if(c&&/府城/.test(c.name))return L_.find(x=>x.name===(y==='1893'?'安平縣':'臺灣縣'))||c;return c;};
+// 八站：每站的年代範圍（西元，負數是西元前；距今 = 1950 - 西元）與可以拉的年份
+const BINS=[8000,6000,4500,4000,3500,2500,1800,1000,500], QY=['1685','1811','1893'];
+const YEARS={pre:BINS.map(b=>1950-b),dutch:H.years.map(Number),qing:QY.map(Number),jp:YN,pw:PW.map(Y=>Y.y)};
+const yi={pre:0,dutch:0,qing:2,jp:3,pw:Math.max(0,PW.findIndex(Y=>Y.y===1980))};
+const STOPS=[
+ {k:'ice',n:'冰期海岸',t:'約兩萬年前',a:1950-20000,b:1950-20000},{k:'pre',n:'史前聚落',t:'8000 到 500 年前',a:1950-8000,b:1950-500},
+ {k:'dutch',n:'荷蘭戶口表',t:'1647 到 1656',a:1647,b:1656},{k:'mz',n:'明鄭',t:'1661 到 1683',a:1661,b:1683},
+ {k:'qing',n:'清代登記',t:'1685 到 1893',a:1685,b:1893},{k:'jp',n:'日治戶口',t:'1905 到 1943',a:1905,b:1943},
+ {k:'pw',n:'戰後戶籍',t:'1946 到 2010',a:1946,b:2010},{k:'now',n:'今天',t:'2025',a:2025,b:2025}];
+const SI=k=>STOPS.findIndex(s=>s.k===k);
+let cur='now', sel=null;
+const qc={};   // 每格在某一年屬於哪個縣廳，算過就記住
+function cellV(Y,i){const v=Y.hex[i];return v&&v!==-1?v:null;}
+function cellVal(k,i){const h=D.hexes[i];
+  if(k==='qing'){const y=QY[yi.qing],key=y+':'+i;if(!(key in qc))qc[key]=county(y,h[0],h[1])||null;const c=qc[key];return c&&c.dens!=null?c.dens:null;}
+  if(k==='jp'){const v=cellV(YS[yi.jp],i);return v?v[0]:null;}
+  if(k==='pw'){const v=cellV(PW[yi.pw],i);return v?v[0]:null;}
+  if(k==='now')return h[5];return null;}
+// 這一格這一年主要來自哪幾個單位（街庄、鄉鎮、村里）
+function unitsAt(k,i){const Y=k==='jp'?YS[yi.jp]:k==='pw'?PW[yi.pw]:k==='now'?NOW:null;if(!Y)return [];const v=cellV(Y,i);if(!v)return [];
+  const r=[];for(let j=2;j<v.length;j+=2)if(j===2||v[j+1]>=5)r.push(Y.units[v[j]].n.replace(/^(.+?[縣市])(.+?[區鄉鎮市])/,'$2'));return r;}
+function curYear(){if(YEARS[cur])return YEARS[cur][yi[cur]];if(cur==='ice')return STOPS[0].a;if(cur==='now')return 2025;return null;}
+const preWord=(S,y)=>{const bp=1950-y;return S.sites.every(s=>s.from<bp)?'附近的遺址這時還沒有留下痕跡':'附近的遺址這時沒有留下活動的痕跡';};   // 考古只能說沒有留下痕跡
+const yTxt=y=>y<1600?'距今約 '+(1950-y).toLocaleString()+' 年':y+' 年';
+const dens=k=>['qing','jp','pw','now'].includes(k);
+function paint(k){hexes.forEach(p=>{const [lat,lon,mean,,land]=p._h,on=land>=.5,out=on&&MAIN(lat,lon);let f,s,w=.6,o=1;
+  if(!on){f=(k==='ice'&&mean>D.meta.ice_sea)?ICE:(mean>-200?SHELF:SEA);s=f;}
+  else{f=LAND(mean);const v=dens(k)&&!out?cellVal(k,p._i):null;
+    if(v!=null){f=dcol(v);s=f;}
+    else{s=INK;o=out?.08:.22;}}   // 沒有紀錄：只留墨線，像舊地圖的線稿
+  p.setStyle({fillColor:f,color:s,opacity:o,weight:w});});}
+// 圖上的剪影圖示：各站自己的；圖示一個接一個彈出（--d 是延遲）
+const X=window.EXTRA, marks=L.layerGroup().addTo(map);
+const isDeer=s=>X.deer.some(n=>(s.note||'').includes(n));
+const zh=s=>(/[一-鿿]+社/.exec(s.note||'')||[s.name])[0];   // 荷蘭社名：原檔備註裡有中文社名就用中文
+const COASTN={'1700':'十七至十八世紀的海岸','1800':'十九世紀的海岸','1900':'二十世紀初的海岸'};
+const coastLine=(y)=>{X.coast[y].forEach(p=>L.polyline(p,{color:INK,weight:1.6,opacity:.85,interactive:false}).addTo(marks));const top=X.coast[y].flat().reduce((a,b)=>b[0]>a[0]?b:a);L.marker(top,{interactive:false,icon:L.divIcon({className:'clab',iconSize:null,iconAnchor:[-6,6],html:COASTN[y]})}).addTo(marks);};
+const near=(lat,lon)=>sel==null?1:Math.min(1,Math.hypot((lat-D.hexes[sel][0])*KLAT,(lon-D.hexes[sel][1])*KLON)/120);   // 離選的格子越近越早彈出
+function drawMarks(k){marks.clearLayers();const d=(la,lo)=>near(la,lo)*1.2,y=curYear();
+  if(k==='pre')D.sites.forEach(s=>{if(s.lat==null||s.hist)return;const on=(s.spans||[[s.from,s.to]]).some(([a,b])=>a>=1950-y&&b<=1950-y);L.marker([s.lat,s.lon],{icon:divI('site',on?18:13,d(s.lat,s.lon),on?1:.3),interactive:false}).addTo(marks);});
+  if(k==='dutch'){coastLine('1700');const j=yi.dutch;H.dutch.forEach(s=>{if(!s.name)return;const p=s.p[j];if(!(p>0))return;const dr=isDeer(s);L.marker([s.lat,s.lon],{icon:divI(dr?'deer':'she',Math.min(26,(dr?12:10)+Math.sqrt(p)/3),d(s.lat,s.lon)),interactive:false}).addTo(marks);});}
+  if(k==='mz'){coastLine('1700');E.mz.li.forEach(z=>L.polygon(z.rings,{color:INK,weight:1,dashArray:'3 3',fill:false,interactive:false}).addTo(marks));E.mz.camps.forEach(c=>L.marker([c.lat,c.lon],{icon:divI('camp',14,d(c.lat,c.lon)),interactive:false}).addTo(marks));E.mz.centers.forEach(c=>L.marker([c.lat,c.lon],{icon:divI('seat',18,d(c.lat,c.lon)),interactive:false}).addTo(marks));}
+  if(k==='qing'){coastLine(y<1750?'1700':'1800');(y>=1894?H.seat8:H.seat1).forEach(s=>L.marker([s.lat,s.lon],{icon:divI('seat',16,d(s.lat,s.lon)),interactive:false}).addTo(marks));
+    X.walls.forEach(w=>{if(w.y>y)return;w.rings.forEach(r=>L.polygon(r,{color:INK,weight:2,fill:false,interactive:false}).addTo(marks));L.marker([w.lat,w.lon],{icon:divI('seat',18,d(w.lat,w.lon)),interactive:false}).addTo(marks);});
+    X.schools.forEach(s=>{if(s.y<=(y===1893?1895:y))L.marker([s.lat,s.lon],{icon:divI('book',13,.3+d(s.lat,s.lon)),interactive:false}).addTo(marks);});}
+  if(k==='jp')coastLine('1900');
+  // 山腳斷層：冰期、史前、清代、今天畫實線（地調中心活動斷層分布圖，程式描線）
+  if(['ice','pre','qing','now'].includes(k)&&X.fault){L.polyline(X.fault,{color:'#a8342a',weight:2.6,opacity:.9,interactive:false}).addTo(marks);
+    const m=X.fault[Math.floor(X.fault.length*.35)];L.marker(m,{interactive:false,icon:L.divIcon({className:'flab',iconSize:null,iconAnchor:[-6,8],html:'山腳斷層'})}).addTo(marks);}
+  // 康熙臺北湖：清代畫範圍示意（盆地裡平均高度不到 20 公尺的格子，外框虛線）
+  if(k==='qing')lakeLayer().forEach(l=>l.addTo(marks));
+  if(sel!=null)L.polygon(hexPoly(D.hexes[sel][0],D.hexes[sel][1]),{color:'#a8342a',weight:3,fill:false,interactive:false}).addTo(marks);
+  callout(k);}
+// 選的格子旁邊一張小卡：周圍 8 公里在這一站有什麼，圖示加字，不用在蜂窩上找小圖示
+function callout(k){if(sel==null)return;const S=story(sel),y=curYear(),rows=[];const add=(i,t)=>rows.push('<li>'+svgI(i,15)+'<span>'+esc(t)+'</span></li>');
+  if(k==='pre')S.sites.forEach(s=>{const on=s.from>=1950-y&&s.to<=1950-y;add('site',s.n+(s.f.length?'・'+s.f.slice(0,2).join('、'):'')+(on?'':'（距今 '+fmt(s.from)+' 到 '+fmt(s.to)+'）'));});
+  if(k==='dutch'){const j=yi.dutch;S.dutch.forEach(s=>add(isDeer(s)?'deer':'she',zh(s)+(s.p[j]>0?' '+fmt(s.p[j])+' 人':s.honly?' 只記屋數':' 沒有數字')+(isDeer(s)?'・鹿場':'')));}
+  if(k==='mz'){S.li.forEach(n=>add('camp',n+(/府$/.test(n)?'':'（里）')));S.camps.forEach(n=>add('camp',n+'（營盤）'));}
+  if(k==='qing'){S.walls.filter(w=>w.y<=y).forEach(w=>add('seat',w.n+'（圖層記 '+w.y+' 年）'));S.schools.filter(s=>s.y<=(y===1893?1895:y)).forEach(s=>add('book',s.n+' '+s.y));}
+  if(k==='jp'||k==='pw'||k==='now'){const v=cellVal(k,sel),u=unitsAt(k,sel);if(k==='pw'&&PW[yi.pw].level==='縣市'){if(v!=null)add('town',u[0]+'全縣平均 '+fmt(v)+' 人／平方公里');}else{if(v!=null)add('town',v<0.5?'這一年沒有登記到人數':fmt(v)+' 人／平方公里');u.forEach(n=>add('town',n));}}
+  if(terNote(k,sel))add('wave','這裡的地形變過，見說明');
+  if(!rows.length)return;const h=D.hexes[sel],more=rows.length>6?'<li class="more">還有 '+(rows.length-6)+' 個</li>':'';
+  L.marker([h[0],h[1]],{interactive:false,zIndexOffset:1000,icon:L.divIcon({className:'call'+(innerWidth<820?' m':''),iconSize:null,iconAnchor:innerWidth<820?[0,-26]:[-18,24],html:'<div><b>'+(k==='jp'||k==='pw'||k==='now'?'這一格':'周圍 8 公里')+'</b><ul>'+rows.slice(0,6).join('')+more+'</ul></div>'})}).addTo(marks);}
+// ---- 一格的三萬年 ----
+const km=(a,b,c,d)=>Math.hypot((a-c)*KLAT,(b-d)*KLON);
+let ICECON=null;function iceConnected(i){if(!ICECON){const g={},key=(a,b)=>Math.round(a*20)+','+Math.round(b*20);D.hexes.forEach((h,j)=>{(g[key(h[0],h[1])]=g[key(h[0],h[1])]||[]).push(j);});
+  let st=0,bd=1e9;D.hexes.forEach((h,j)=>{const d=(h[0]-25)**2+(h[1]-118.5)**2;if(d<bd){bd=d;st=j;}});ICECON=new Set([st]);const q=[st],lim=R*Math.sqrt(3)*1.1;
+  while(q.length){const j=q.pop(),h=D.hexes[j],a0=Math.round(h[0]*20),b0=Math.round(h[1]*20);for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)(g[(a0+a)+','+(b0+b)]||[]).forEach(m=>{if(!ICECON.has(m)&&D.hexes[m][2]>D.meta.ice_sea&&km(h[0],h[1],D.hexes[m][0],D.hexes[m][1])<lim){ICECON.add(m);q.push(m);}});}}
+  return ICECON.has(i);}
+function story(i){const h=D.hexes[i],[a,b]=h,RR=8,S={};
+  S.land=h[4]>=.5; S.iceLand=h[2]>D.meta.ice_sea; S.iceIsland=S.iceLand&&!iceConnected(i);
+  S.sites=D.sites.filter(s=>s.lat!=null&&!s.hist&&km(a,b,s.lat,s.lon)<RR).map(s=>({raw:s.name,n:s.name.replace(/考古遺址$/,'遺址'),f:X.finds[s.name]||[],c:s.cultures,from:Math.max(...(s.spans||[[s.from,s.to]]).map(x=>x[0]||0)),to:Math.min(...(s.spans||[[s.from,s.to]]).map(x=>x[1]??1e9))})).sort((x,y)=>y.from-x.from);
+  S.finds=[...new Set(S.sites.flatMap(s=>s.f))];
+  S.dutch=H.dutch.filter(s=>s.name&&km(a,b,s.lat,s.lon)<RR); S.deer=S.dutch.filter(isDeer);
+  let dy=-1;for(let k=0;k<H.years.length;k++){if(S.dutch.some(s=>s.p[k]>0)){dy=k;break;}}
+  S.dYear=dy<0?null:+H.years[dy]; S.dPop=dy<0?0:S.dutch.reduce((t,s)=>t+(s.p[dy]>0?s.p[dy]:0),0); S.dN=dy<0?0:S.dutch.filter(s=>s.p[dy]>0).length;
+  S.li=E.mz.li.filter(z=>inP(a,b,z.rings)).map(z=>z.name); S.camps=E.mz.camps.filter(c=>km(a,b,c.lat,c.lon)<RR).map(c=>c.name);
+  S.q=['1685','1811','1893'].map(y=>({y:+y,c:county(y,a,b)}));
+  S.schools=X.schools.filter(s=>km(a,b,s.lat,s.lon)<RR).sort((x,y)=>x.y-y.y); S.walls=X.walls.filter(w=>km(a,b,w.lat,w.lon)<RR).sort((x,y)=>x.y-y.y);
+  S.jp=YS.map((Y,k)=>{const v=Y.hex[i];return {y:YN[k],d:v&&v!==-1?v[0]:null,u:v&&v!==-1?Y.units[v[2]].n:null,fan:v===-1};});
+  S.pw=PW.map(Y=>{const v=Y.hex[i];return {y:Y.y,d:v&&v!==-1?v[0]:null,u:v&&v!==-1?Y.units[v[2]].n:null,lv:Y.level};});
+  const nv=NOW.hex[i]; S.now={d:h[5],u:nv?NOW.units[nv[2]].n:null};
+  const m=S.now.u&&/^(.+?[縣市])(.+?[區鄉鎮市])/.exec(S.now.u); S.place=here()?here().n:(m?m[1]+m[2]:(S.jp.find(x=>x.u)||{}).u||'這一格');
+  return S;}
+// ---- 地形變化的文字說明（版本 22）：範圍還沒畫的，先用文字交代，附出處 ----
+const BASIN=new Set(['臺北市中正區','臺北市大同區','臺北市中山區','臺北市松山區','臺北市大安區','臺北市萬華區','臺北市信義區','臺北市士林區','臺北市北投區','臺北市內湖區','臺北市南港區','臺北市文山區','新北市板橋區','新北市三重區','新北市中和區','新北市永和區','新北市新莊區','新北市蘆洲區','新北市五股區']);
+const TOWNRE=/^(.{3}(?:前鎮區|平鎮區|新市區|左鎮區|.+?[區鄉鎮市])).*$/,townName=n=>n.replace(TOWNRE,'$1');
+const townOf=i=>{const v=NOW.hex[i];return v?townName(NOW.units[v[2]].n):'';};
+const PLACES=new Set(NOW.units.map(u=>townName(u.n)));
+// 送 GA 的地點：縣市加鄉鎮市區；對岸、沒有 2025 年村里的格子一律 outside
+const placeOf=i=>{const h=D.hexes[i];if(MAIN(h[0],h[1]))return 'outside';const t=townOf(i);return t&&PLACES.has(t)?t:'outside';};
+window.__placeCheck=()=>{let land=0,out=0,bad=[];const seen=new Set();D.hexes.forEach((h,i)=>{if(h[4]<.5)return;land++;const p=placeOf(i);if(p==='outside')out++;else{seen.add(p);if(!PLACES.has(p))bad.push(p);}});return {land,outside:out,places:seen.size,whitelist:PLACES.size,bad};};
+const TER=[
+ {test:i=>BASIN.has(townOf(i))&&D.hexes[i][2]<150,
+  ice:'冰期時臺北盆地是河流與沖積扇，沒有湖也沒有海灣（Chien 與 Teng 2018，EGU 會議摘要）。紅線是山腳斷層，盆地沿著它的東側一直在陷落。',
+  now:'臺北盆地是沿著紅線（山腳斷層）陷下去的，幾千年來淹過海、也可能積過湖（經濟部地質調查及礦業管理中心公告的活動斷層）。',
+  pre:'距今約一萬到七千年前，臺北盆地西北半部是和海相通的河口灣，八千年前左右最大，之後逐漸淤平（Su 等 2018，36 口岩芯、177 筆定年；Su 與 Teng 2012）。範圍地圖上沒畫，論文沒有平面範圍圖。地質學上說的古臺北湖在 18 到 16 萬年前，不在這張圖的範圍。',
+  qing:'1697 年前後，郁永河寫淡水河口往內「漶為大湖」；1717 年《諸羅縣志》的地圖把盆地畫成海灣，1741 年府志的地圖已經沒有湖。一說是 1694 年地震讓盆地西側陷落、海水灌入（趙丰 2011；Huang 等 2007）；也有人質疑：地震後幾年畫的《康熙臺灣輿圖》沒有湖（這張圖的繪製年代也有不同說法），可能只是大雨積水（鄭世楠，HK01 報導）。1654 年荷蘭人的地圖也沒有湖，那是在地震之前。湖的範圍沒有人畫過；地圖上的藍色虛線是示意，取盆地裡平均高度不到 20 公尺的格子（約 140 平方公里），趙丰估計湖「不下 100 平方公里」。格子大，每格約 23 平方公里，平均高度把山坡也算進去，所以文獻說最低窪的蘆洲、五股、社子沒有完整被選到。山腳斷層是盆地的西緣，斷層東側的盆地是陷落的一側。'},
+ {test:i=>{const h=D.hexes[i];return h[0]>22.85&&h[0]<23.45&&h[1]<120.33&&h[2]<15;},
+  dutch:'墨線是十七至十八世紀的海岸線，線的西邊當時是海或臺江內海（中研院 GIS 專題中心）。',
+  mz:'墨線是十七至十八世紀的海岸線，線的西邊當時是海或臺江內海（中研院 GIS 專題中心）。',
+  qing:y=>(y<1750?'墨線是十七至十八世紀':'墨線是十九世紀')+'的海岸線，臺江內海在這段時間逐漸淤成陸地（中研院 GIS 專題中心）。',
+  jp:'墨線是二十世紀初的海岸線（中研院 GIS 專題中心）。'}];
+function lakeCells(){return D.hexes.map((h,i)=>i).filter(i=>BASIN.has(townOf(i))&&D.hexes[i][2]<20);}
+function lakeLayer(){const ids=lakeCells(),cnt={},seg={},out=[];const key=p=>p[0].toFixed(4)+','+p[1].toFixed(4);
+  ids.forEach(i=>{const P=hexPoly(D.hexes[i][0],D.hexes[i][1]);out.push(L.polygon(P,{stroke:false,fillColor:'#4f6f8c',fillOpacity:.42,interactive:false}));
+    for(let j=0;j<6;j++){const a=P[j],b=P[(j+1)%6],kk=[key(a),key(b)].sort().join('|');cnt[kk]=(cnt[kk]||0)+1;seg[kk]=[a,b];}});
+  Object.keys(cnt).forEach(kk=>{if(cnt[kk]===1)out.push(L.polyline(seg[kk],{color:'#2f4f6c',weight:2,dashArray:'5 4',interactive:false}));});
+  const top=ids.reduce((a,i)=>D.hexes[i][0]>D.hexes[a][0]?i:a,ids[0]),c=[D.hexes[top][0]+R/KLAT,D.hexes[top][1]];   // 標籤放在湖最北那一格的上方，避開格子旁的小卡
+  out.push(L.marker(c,{interactive:false,zIndexOffset:2000,icon:L.divIcon({className:'llab',iconSize:null,iconAnchor:[70,44],html:'康熙臺北湖？<br><span>1690 年代到 1740 年前後・範圍示意・有爭議</span>'})}));return out;}
+function terNote(k,i){for(const t of TER){if(!t.test(i))continue;const n=t[k];if(n)return typeof n==='function'?n(curYear()):n;}return null;}
+const AVG2025=23146198/36000;   // 全台戶籍人口（不含金馬）除以約 3.6 萬平方公里，粗估
+function tags(S){const t=[];
+  if(S.sites.some(s=>X.supp[s.raw]))t.push(['最早的稻米與小米之一',0]);/* 只給有論文的南關里東，關鍵字抓到的稻米不算 */ else if(S.finds.includes('玉器'))t.push(['出土玉器',0]); else if(S.finds.includes('稻米'))t.push(['出土稻米',0]); else if(S.sites.length)t.push(['史前聚落',0]);
+  if(S.deer.length)t.push(['1650 年的鹿場',0]); else if(S.dN)t.push(['荷蘭戶口表上的社',0]);
+  if(S.schools.length)t.push(['清代書院',0]); else if(S.li.length||S.camps.length)t.push(['明鄭屯墾',0]);
+  const a=S.jp[2],z=S.now.d; if(a&&a.d!=null&&z){const r=z/a.d; if(r>=5)t.push(['這一格 1925 到今天 ×'+Math.round(r),1]); else if(r<1)t.push(['這一格人比 1925 年少',1]);}
+  if(z!=null&&z>=5000)t.push(['今日都會',0]); else if(z!=null&&z<50)t.push(['山與海的地方',0]);
+  return t.slice(0,4);}
+function eightCards(S){
+  const q=S.q[2].c, j0=S.jp[0], j6=S.jp[6], pw=S.pw.find(x=>x.y===1980);
+  return [
+   {k:'ice',i:'ice',v:S.iceIsland?'仍是島，跟臺灣之間隔著深海':S.iceLand?(S.land?'陸地，往西連到大陸':'海峽露出來的陸地'):'海'},
+   {k:'pre',i:'site',v:S.sites.length?S.sites[0].n+(S.sites.length>1?' 等 '+S.sites.length+' 處':''):null,f:S.finds},
+   {k:'dutch',i:S.deer.length?'deer':'she',v:S.dN?S.dN+' 社，'+fmt(S.dPop)+' 人':(S.dutch.length?S.dutch.length+' 社，'+(S.dutch.some(s=>s.honly)?'只記屋數':'沒有人數'):null)},
+   {k:'mz',i:'camp',v:S.li.length||S.camps.length?[S.li.length?S.li[0]:'',S.camps.length?S.camps.length+' 處營盤':''].filter(Boolean).join('、'):null},
+   {k:'qing',i:S.schools.length?'book':'seat',v:q&&q.dens!=null?q.name+(S.schools.length?'，書院 '+S.schools.length+' 所':''):null},
+   {k:'jp',i:'town',v:(j0.d>=0.5)||(j6.d>=0.5)?'每平方公里 '+(j0.d>=0.5?'1905 年 '+fmt(j0.d):'')+(j6.d>=0.5?(j0.d>=0.5?' → ':'')+'1943 年 '+fmt(j6.d):'')+' 人':(S.jp.some(x=>x.fan)?'「蕃地」，沒有細到這一格的人數':null)},
+   {k:'pw',i:'town',v:pw&&pw.d!=null?'1980 年每平方公里 '+fmt(pw.d)+' 人':null},
+   {k:'now',i:'town',v:S.now.d!=null?'每平方公里 '+fmt(S.now.d)+' 人':null}];}
+// 「第一次」：照時間排，每一筆都來自上面讀到的資料；選的規則是程式定的，沒有人工核對
+function firsts(S){const f=[];
+  // 最早的遺址：有論文補充（南關里東）的，年代取兩者較早的，並把論文那句接在後面
+  if(S.sites.length){const s=S.sites.map(s=>({...s,from:X.supp[s.raw]?Math.max(s.from,X.supp[s.raw][0]):s.from})).sort((a,b)=>b.from-a.from)[0],sp=X.supp[s.raw];
+    f.push([1950-s.from,(sp?'距今約 ':'距今 ')+fmt(s.from)+' 年','附近法定遺址裡最早的：'+s.n+(sp?'。'+sp[1]:'（'+s.c.slice(0,2).join('、')+'）')+(s.f.length?'。這處遺址各時期合計出土'+s.f.slice(0,5).join('、'):'')]);}
+  const metal=S.sites.find(s=>s.f.some(x=>['鐵器','琉璃珠','瑪瑙','青銅'].includes(x)));if(metal){const my=Math.min(metal.from,2000);f.push([1950-my,'距今約 '+fmt(my)+' 年','開始出現金屬器與外來的珠子：'+metal.n+'出土'+metal.f.filter(x=>['鐵器','琉璃珠','瑪瑙','青銅'].includes(x)).join('、')]);}
+  if(S.dN)f.push([S.dYear,S.dYear+' 年','第一次被寫進戶口表：'+S.dutch.filter(s=>s.p[H.years.indexOf(String(S.dYear))]>0).slice(0,3).map(zh).join('、')+(S.dN>3?' 等社':'')]);
+  if(S.deer.length)f.push([1650,'1650 年','荷蘭東印度公司的獵場名單上有這一帶的社：'+S.deer.slice(0,2).map(zh).join('、')]);
+  if(S.camps.length)f.push([1665,'1660 年代','明鄭的軍隊來這裡屯墾：'+S.camps.slice(0,2).join('、')]);
+  if(S.schools.length){const s=S.schools[0];f.push([s.y,s.y+' 年','第一所書院：'+s.n+(S.schools.length>1?'（周圍 8 公里共 '+S.schools.length+' 所）':'')]);}
+  const k1=[...S.jp,...S.pw].find(x=>x.d!=null&&x.d>=1000&&x.lv!=='縣市'); if(k1)f.push([k1.y,k1.y+' 年','這一格第一次超過每平方公里一千人']);
+  return f.sort((a,b)=>a[0]-b[0]).slice(0,6);}
+// 小折線：1647 到 2025，對數刻度；整縣平均畫空心點；統計單位換手畫紅虛線
+function chart(S){const W=372,Hh=150,L0=34,R0=W-6,T=10,B=Hh-22,x=y=>L0+(y-1640)/(2030-1640)*(R0-L0),lg=v=>Math.log10(Math.max(v,10)),y=v=>B-(lg(v)-1)/(4.2-1)*(B-T);
+  let s='<svg id="chart" width="100%" viewBox="0 0 '+W+' '+Hh+'" role="img" aria-label="這一格的人口密度變化">';
+  [10,100,1000,10000].forEach(v=>{s+='<line x1="'+L0+'" x2="'+R0+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#d6cbb2" stroke-width="1"/><text x="'+(L0-4)+'" y="'+(y(v)+3)+'" text-anchor="end">'+v.toLocaleString()+'</text>';});
+  [1700,1800,1900,2000].forEach(v=>s+='<text x="'+x(v)+'" y="'+(Hh-6)+'" text-anchor="middle">'+v+'</text>');
+  [[1905,'街庄',0],[1946,'縣市',1],[1955,'鄉鎮',2],[2025,'村里',0]].forEach(([u,n,r])=>{const end=u>2010;s+='<line x1="'+x(u)+'" x2="'+x(u)+'" y1="'+T+'" y2="'+B+'" stroke="#a8342a" stroke-dasharray="2 3" stroke-width="1"/><text x="'+(end?x(u)-3:x(u)+3)+'" y="'+(T+8+r*11)+'" text-anchor="'+(end?'end':'start')+'" style="fill:#a8342a">'+n+'</text>';});
+  S.q.forEach(o=>{if(o.c&&o.c.dens!=null)s+='<circle cx="'+x(o.y)+'" cy="'+y(o.c.dens)+'" r="3.5" fill="#f1e8d4" stroke="#2b241c" stroke-width="1.3"/>';});
+  S.pw.filter(o=>o.lv==='縣市'&&o.d!=null).forEach(o=>{s+='<circle cx="'+x(o.y)+'" cy="'+y(o.d)+'" r="3.5" fill="#f1e8d4" stroke="#2b241c" stroke-width="1.3"/>';});
+  const pts=[...S.jp,...S.pw.filter(o=>o.lv!=='縣市'),{y:2025,d:S.now.d}].filter(o=>o.d!=null&&o.d>=0.5);
+  if(pts.length)s+='<polyline fill="none" stroke="#2b241c" stroke-width="1.8" stroke-linejoin="round" points="'+pts.map(o=>x(o.y)+','+y(o.d)).join(' ')+'"/>'+pts.map(o=>'<circle cx="'+x(o.y)+'" cy="'+y(o.d)+'" r="2.4" fill="#2b241c"/>').join('');
+  const cy=curYear();if(cy!=null&&cy>=1640)s+='<line x1="'+x(cy)+'" x2="'+x(cy)+'" y1="'+T+'" y2="'+B+'" stroke="#a8342a" stroke-width="2" opacity=".35"/>';
+  return s+'</svg>';}
+function render(){const dr=document.getElementById('drawer');
+  if(sel==null){dr.innerHTML=GRAB()+'<div class="kicker">使用方法</div><div class="place">點一格</div><p class="hint">地圖上任一格都可以點。右邊會列出這塊地從冰期到今天的八站。</p>';wireGrab();return;}
+  const S=story(sel),C=eightCards(S),st=STOPS.find(s=>s.k===cur),cc=C.find(c=>c.k===cur);
+  let big='',cap='',num=null;
+  if(cur==='now'&&S.now.d!=null){num=S.now.d;big='<span class="n">'+fmt(num)+'</span><span class="u">人／平方公里</span>';cap='2025 年底，大約是全台平均的 '+(S.now.d/AVG2025).toFixed(1)+' 倍。最多人的里：'+esc(S.now.u||'')+'。';}
+  else if(dens(cur)&&cellVal(cur,sel)!=null&&cellVal(cur,sel)<0.5&&cur!=='qing'){big='<span class="n" style="font-size:26px">這一年沒有登記到人數</span><span class="u">'+curYear()+' 年</span>';cap='沒有登記不代表沒有人。這一格的資料單位：'+(unitsAt(cur,sel).join('、')||'無')+'。';}
+  else if(dens(cur)&&cellVal(cur,sel)!=null){num=cellVal(cur,sel);const u=unitsAt(cur,sel),q=cur==='qing'?qc[QY[yi.qing]+':'+sel]:null;big='<span class="n">'+(num<1?'不到 1':fmt(num))+'</span><span class="u">人／平方公里，'+curYear()+' 年</span>';if(num<1)num=null;
+    cap=q?(QY[yi.qing]==='1685'&&q.note?q.name+'官府登記：'+q.note+'。民口含男女，番口是繳米的丁，兩種算法不同，相加後只能看大小。':q.name+'整個縣（廳）的平均（約 '+fmt(q.pop)+' 人），縣裡的平原和山區分不出來。')+'登記的多是漢人與部分平埔族，番界外的原住民沒有算進來。':(u.length?'這一格的人主要來自：'+u.join('、')+(u.length>=3?'（這一格跨很多單位，只列人最多的幾個）':'')+'。':cc.v);}
+  else if(cur==='dutch'&&S.dutch.length){const j=yi.dutch,ps=S.dutch.filter(s=>s.p[j]>0);num=ps.reduce((t,s)=>t+s.p[j],0);
+    if(num>0){big='<span class="n">'+fmt(num)+'</span><span class="u">人，'+ps.length+' 社，'+H.years[j]+' 年戶口表</span>';cap=ps.slice(0,4).map(s=>zh(s)+' '+fmt(s.p[j])).join('、')+'（8 公里內）。'+(S.deer.length?'這一帶的社世代獵鹿；1650 年前後，公司把獵場分區、發執照給漢人獵戶，鹿皮多半賣到日本。':'');}
+    else{num=null;const ho=S.dutch.some(s=>s.honly);big='<span class="n" style="font-size:26px">'+(ho?'這一區只記屋數':H.years[j]+' 年這裡沒有數字')+'</span>';cap=ho?'卑南這一區的戶口表每一年都只記屋數，沒有人數。':'附近的社這一年沒有報到或沒有回報，換一年看看。';}}
+  else if(cur==='pre'&&S.sites.length){const y=curYear(),on=S.sites.filter(s=>s.from>=1950-y&&s.to<=1950-y);num=null;big='<span class="n" style="font-size:26px">'+(on.length?on.length+' 處遺址有人活動':preWord(S,y))+'</span><span class="u">'+yTxt(y)+'</span>';cap=on.length?on.map(s=>s.n).join('、')+'。':'附近 8 公里的遺址：'+S.sites.map(s=>s.n+'（距今 '+fmt(s.from)+' 起）').join('、')+'。';}
+  else{big='<span class="n" style="font-size:26px">'+(cc.v?esc(cc.v):'這一站沒有紀錄')+'</span>';cap=st.n+'（'+st.t+'）。'+(cc.v?'':'不代表沒有人，是沒有留下可以畫在這裡的資料。');}
+  dr.innerHTML=GRAB()+'<div class="kicker">這 一 格 的 三 萬 年</div><div class="place">'+esc(S.place)+'</div>'
+   +'<div class="tags">'+tags(S).map(([t,v])=>'<span class="tag'+(v?' v':'')+'">'+esc(t)+'</span>').join('')+'</div>'
+   +'<button class="play'+(playing?' on':'')+'" id="play">'+(playing?'■ 停止播放':'▶ 播放這裡的三萬年（約 30 秒）')+'</button>'+(playing?'<div class="prog"><i id="pg" style="width:'+((STOPS.findIndex(s=>s.k===cur)+1)/8*100)+'%"></i></div>':nextCard())
+   +'<div class="big">'+big+'</div><p class="cap">'+esc(cap)+'</p>'+(terNote(cur,sel)?'<div class="ter"><b>地形</b>'+esc(terNote(cur,sel))+'</div>':'')
+   +'<h3>八 站</h3><div class="eight">'+C.map((c,j)=>'<div class="st'+(c.v?'':' none')+(c.k===cur?' on':'')+'" data-k="'+c.k+'">'+svgI(c.v?c.i:'none',14,c.v?'var(--ink)':'var(--ink3)')+'<div class="nm">'+STOPS[j].n+'</div><div class="yr">'+STOPS[j].t+'</div><div class="vl">'+(c.v?esc(c.v):'沒有紀錄')+'</div>'+(c.f&&c.f.length?'<div class="finds">'+c.f.slice(0,5).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+'</div>').join('')+'</div>'
+   +(firsts(S).length?'<h3>留 下 紀 錄 的 第 一 次</h3><p class="cap" style="margin:-4px 0 4px">格子周圍 8 公里內，資料裡最早的一筆。</p><ul class="firsts">'+firsts(S).map(([,y,t],j)=>'<li style="--i:'+j+'"><span class="y">'+esc(y)+'</span><span>'+esc(t)+'</span></li>').join('')+'</ul>':'')
+   +'<h3>人 口 密 度</h3>'+chart(S)+'<p class="cap" style="margin:4px 0 0">實線是這一格每平方公里幾人（刻度每一格乘十），空心點是整個縣的平均（清代與 1946 年）。紅虛線是統計單位換手的年份，前後不能直接相減。</p>'
+   +'<div class="src">人口來自清代《臺灣省通志》、日治人口統計書、戰後戶籍統計與 2025 年戶政司。荷蘭、明鄭、清代、日治的界線與部分人口，以及書院、城郭、西南海岸線，整理自中研院人社中心 GIS 專題中心的資料（CC BY-NC-SA 4.0）；當年的原圖是中研院臺灣百年歷史地圖（CC BY-NC）。這一頁不賣任何東西，整理後的資料同樣以 CC BY-NC-SA 4.0 釋出。完整的出處與處理方式見<a href="https://github.com/yojuhsu/taiwan-30000-years-data/blob/main/SOURCES.md" target="_blank" rel="noopener">資料說明</a>。同一個系列：<a href="https://yojuhsu.com/taiwan-prehistory-30000-years" data-intro="drawer">往下三萬年</a>、<a href="https://yojuhsu.com/taiwan-prehistory-shihsanhang">十三行</a>。</div><p class="src stat"><b>這一頁統計了什麼</b>　這一頁用 Google Analytics 記下被看了幾次、從哪裡來，還有你按了哪些地方：八個時代、年份、播放、下一站、隨機、地圖上的印章、看當年的原圖，以及往下三萬年的連結。你點了哪一格，只記到鄉鎮市區這一層，不記經緯度。你走過哪些故事站，只存在你這台瀏覽器裡，不會送出去。當年的原圖從中研院的伺服器載入，那邊的紀錄不在這個統計裡。不想被計入，在網址最後加上 ?noga=1。</p>';
+  dr.querySelectorAll('.st').forEach(e=>e.addEventListener('click',()=>{track('tw30k_stop_click',{position:e.dataset.k});stopPlay();setStop(e.dataset.k,true);}));
+  document.getElementById('play').onclick=()=>playing?stopPlay():play();wireNext();wireGrab();
+  if(num!=null&&!RM&&!playing)countUp(dr.querySelector('.big .n'),num);}
+// 大數字從 0 數上來
+const RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el,to){const t0=performance.now(),T=700;const f=now=>{const t=Math.min(1,(now-t0)/T),e=1-Math.pow(1-t,3);el.textContent=fmt(to*e);if(t<1)requestAnimationFrame(f);};requestAnimationFrame(f);}
+// 時代轉場：每一站一句斷裂
+// 時代轉場：大字是「這一格在這一站有什麼」，全臺的時代只放上面一行小字，免得看成是這一區的事
+const BAN={ice:'約兩萬年前　冰期，八仙洞已經有人',pre:'距今八千年起　新石器的村落',dutch:'1624　荷蘭人到大員（今臺南安平）',mz:'1661　鄭成功登陸',qing:'1683　清廷接收臺灣',jp:'1895　割讓日本',pw:'1945　中華民國接收臺灣',now:'2025　今天'};
+function localHead(k,S){const y=curYear();
+  if(k==='ice')return S.iceIsland?['冰期時這裡仍是島','跟臺灣之間隔著深海，海面降一百二十公尺也不相連']:S.iceLand?(S.land?['這裡是陸地','臺灣海峽也是陸地，往西走得到今天的福建']:['這裡當時是陸地','今天已經是海']):['這裡是海','海面低一百二十公尺，這裡還在水下'];
+  if(k==='pre'){const on=S.sites.filter(s=>s.from>=1950-y&&s.to<=1950-y);
+    if(on.length)return [on[0].n+(on.length>1?' 等 '+on.length+' 處':''),yTxt(y)+'有人活動'+(on[0].f.length?'；這處遺址各時期合計出土'+on[0].f.slice(0,3).join('、'):'')];
+    return S.sites.length?[preWord(S,y),yTxt(y)+'；'+S.sites[0].n+'是距今 '+fmt(S.sites[0].from)+' 到 '+fmt(S.sites[0].to)+' 年']:['附近 8 公里沒有法定遺址','不代表沒有人住過，是沒有指定的遺址'];}
+  if(k==='dutch'){const j=yi.dutch,ps=S.dutch.filter(s=>s.p[j]>0);
+    if(ps.length)return [zh(ps[0])+(ps.length>1?' 等 '+ps.length+' 社':''),H.years[j]+' 年 '+fmt(ps.reduce((t,s)=>t+s.p[j],0))+' 人'+(S.deer.length?'，1650 年劃進獵鹿場':'')];
+    if(S.dutch.length)return [zh(S.dutch[0])+(S.dutch.some(s=>s.honly)?' 只記屋數':' 這一年沒有數字'),H.years[j]+' 年戶口表'];
+    const hh=D.hexes[sel];if(hh[0]>22.85&&hh[0]<23.45&&hh[1]<120.33)return ['戶口表只記原住民的社','這一帶當時有一部分還是臺江內海；岸上是公司的大員、赤崁市街，住的是漢人與公司人員，不在表內'];
+    return ['戶口表沒有記到這裡的社','表只記公司召集得到的社，內山與東部許多社不在表內'];}
+  if(k==='mz'){if(S.li.length||S.camps.length)return [(S.li[0]||S.camps[0]),(S.camps.length?S.camps.length+' 處營盤（軍隊屯墾）':(/府$/.test(S.li[0])?'明鄭的府治':'明鄭的里'))];
+    const hh=D.hexes[sel];if(hh[1]<119.8)return ['明鄭在澎湖設安撫司','1683 年清軍在澎湖打敗明鄭水師，同年鄭克塽投降'];
+    return ['這一格沒有明鄭的里或營盤','考證得出範圍的里集中在今天臺南、高雄；營盤最北到新竹'];}
+  if(k==='qing'){const v=cellVal('qing',sel),q=qc[QY[yi.qing]+':'+sel],sc=S.schools.filter(s=>s.y<=y),w=S.walls.filter(w=>w.y<=y);
+    if(v!=null)return [q.name+(sc.length?'，書院 '+sc.length+' 所':''),y+' 年，全縣平均每平方公里 '+(v<1?'不到 1':fmt(v))+' 人（官府登記的數字）'];
+    if(q)return [q.name+'（名義上的轄區）','官府還沒在這裡登記人口，'+y+' 年'];
+    return ['這裡在番界外','原住民族的土地，清廷沒有登記，'+y+' 年'];}
+  if(k==='jp'||k==='pw'||k==='now'){const v=cellVal(k,sel),u=unitsAt(k,sel);
+    if(v!=null&&v<0.5)return ['這一年沒有登記到人數',y+' 年；沒有登記不代表沒有人'];
+    if(v!=null){const whole=k==='pw'&&PW[yi.pw].level==='縣市';return [(whole?'全縣平均 ':'每平方公里 ')+fmt(v)+(whole?' 人／平方公里':' 人'),y+' 年'+(whole?'，這一年只有縣市的數字（'+u[0]+'），山區和平原分不出來':(u.length?'，主要是'+u.slice(0,2).join('、'):''))];}
+    if(k==='jp'&&S.jp[yi.jp].fan)return ['總督府劃的「蕃地」','原住民族的山地，不設街庄、由警察管理；'+y+' 年的統計'+(yi.jp>=4?'有算人口，但沒有細到這一格':'不算這裡的人')];
+    return ['這一年沒有數字',y+' 年'];}
+  return ['',''];}
+let bt=0;function banner(k){const b=document.getElementById('banner'),S=sel!=null?story(sel):null,[t,s]=S?localHead(k,S):['',''];
+  b.querySelector('.by').textContent='全臺｜'+BAN[k];b.querySelector('.bt').textContent=t;b.querySelector('.bs').textContent=s;
+  b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(bt);bt=setTimeout(()=>b.classList.remove('on'),2000);}
+function setStop(k,ban){setTimeout(syncOld,0);cur=k;document.querySelectorAll('#stops button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));if(ban)banner(k);paint(k);drawMarks(k);render();ui();}
+function setYear(j){setTimeout(syncOld,0);if(!YEARS[cur])return;yi[cur]=Math.max(0,Math.min(YEARS[cur].length-1,j));paint(cur);drawMarks(cur);render();ui();}
+// 下方：三萬年的時間尺（上排真實比例、下排放大 1600 年以後）與這一站的年份
+const tl=document.getElementById('tl'),yr=document.getElementById('yr'),yl=document.getElementById('yl'),yrow=document.getElementById('yrow'),NS='http://www.w3.org/2000/svg';
+function el(p,tag,at,txt){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e;}
+function tlDraw(){const W=tl.clientWidth||600;if(!W)return;tl.innerHTML='';tl.setAttribute('viewBox','0 0 '+W+' 58');const T0=1950-30000,T1=2025,Z0=1600,L0=8,L1=W-8,X1=y=>L0+(y-T0)/(T1-T0)*(L1-L0),X2=y=>L0+(y-Z0)/(T1-Z0)*(L1-L0),i=SI(cur),y=curYear(),g=el(tl,'g',{});
+  el(g,'line',{x1:L0,x2:L1,y1:12,y2:12,stroke:INK,'stroke-width':1});el(g,'line',{x1:L0,x2:L1,y1:40,y2:40,stroke:INK,'stroke-width':1});
+  el(g,'path',{d:'M'+X1(Z0)+' 13L'+X1(T1)+' 13L'+L1+' 39L'+L0+' 39Z',fill:INK,opacity:.07});
+  [30000,20000,10000,5000].forEach(b=>{el(g,'line',{x1:X1(1950-b),x2:X1(1950-b),y1:12,y2:16,stroke:INK});el(g,'text',{x:X1(1950-b)+(b===30000?0:0),y:25,'text-anchor':b===30000?'start':'middle'},(b>=10000?b/10000+' 萬':b/1000+' 千')+'年前');});
+  [1600,1700,1800,1900,2000].forEach(b=>{el(g,'line',{x1:X2(b),x2:X2(b),y1:40,y2:44,stroke:INK});el(g,'text',{x:X2(b),y:54,'text-anchor':b===1600?'start':'middle'},b);});
+  STOPS.forEach((s,j)=>{const on=j===i,c=on?'#a8342a':'#8a7f6c';const band=(X,yy)=>{const a=X(s.a),w=Math.max(3,X(s.b)-a);const r=el(g,'rect',{x:a-(w===3?1.5:0),y:yy-3,width:w,height:6,fill:c});r.style.cursor='pointer';r.addEventListener('click',()=>{track('tw30k_stop_click',{position:s.k});stopPlay();setStop(s.k,true);});};
+    if(s.b<Z0)band(X1,12);else{band(X2,40);band(X1,12);}});
+  const mk=(x,yy)=>el(g,'path',{d:'M'+(x-5)+' '+(yy-12)+'L'+(x+5)+' '+(yy-12)+'L'+x+' '+(yy-4)+'Z',fill:'#a8342a'});
+  if(y==null){const s=STOPS[i];mk((X2(s.a)+X2(s.b))/2,40);}else if(y<Z0)mk(X1(y),12);else{mk(X2(y),40);mk(X1(y),12);}}
+function ui(){const ys=YEARS[cur];yrow.hidden=!ys;
+  if(ys){yr.min=0;yr.max=ys.length-1;yr.value=yi[cur];const y=ys[yi[cur]];yl.textContent=(cur==='pre'?yTxt(y)+'（西元 '+(y<0?'前 '+(-y).toLocaleString():y)+' 年）':y+' 年')+'　'+(yi[cur]+1)+'／'+ys.length;}
+  tlDraw();
+  if(sel!=null){const h=D.hexes[sel],y=curYear();try{history.replaceState(null,'','#'+h[0].toFixed(3)+','+h[1].toFixed(3)+','+cur+(YEARS[cur]?','+y:''));}catch(e){}}}
+yr.addEventListener('input',()=>{track('tw30k_year_change',{position:'slider'});stopPlay();setYear(+yr.value);});
+document.getElementById('yp').onclick=()=>{track('tw30k_year_change',{position:'arrow'});stopPlay();setYear(yi[cur]-1);};document.getElementById('yn').onclick=()=>{track('tw30k_year_change',{position:'arrow'});stopPlay();setYear(yi[cur]+1);};
+// 鍵盤：左右鍵先在這一站的年份裡走，走到頭換站
+document.addEventListener('keydown',e=>{if(e.target===yr||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;track('tw30k_year_change',{position:'key'});stopPlay();const d=e.key==='ArrowRight'?1:-1,ys=YEARS[cur];
+  if(ys&&yi[cur]+d>=0&&yi[cur]+d<ys.length)setYear(yi[cur]+d);
+  else{const i=SI(cur)+d;if(i>=0&&i<STOPS.length){const k=STOPS[i].k;if(YEARS[k])yi[k]=d>0?0:YEARS[k].length-1;setStop(k,true);}}e.preventDefault();});
+window.addEventListener('resize',tlDraw);
+// 播放這裡的三萬年：鏡頭拉到選的格子，八站依序走；有好幾年的站，年份在站內一格一格往前
+let playing=false,pt=0;
+let playFrom='button';
+function play(){if(sel==null)return;playing=true;sheet(false);const src=playFrom;playFrom='button';if(src)track('tw30k_play',{position:src});const h=D.hexes[sel];let i=0;
+  const pin=L.marker([h[0],h[1]],{interactive:false,zIndexOffset:3000,icon:L.divIcon({className:'pin',iconSize:null,iconAnchor:[0,0],html:'<i></i><b>'+esc(story(sel).place)+'</b>'})});
+  if(map.getZoom()<9){fit();pin.addTo(map);pt=setTimeout(()=>{map.removeLayer(pin);if(!playing)return;map.setView([h[0],h[1]],9,{animate:false});next();},1400);}else{map.setView([h[0],h[1]],9,{animate:false});pt=setTimeout(()=>next(),0);}
+  const next=()=>{if(!playing)return;if(i>=STOPS.length){playing=false;if(src)track('tw30k_play_complete',{position:src});const s=here();if(s){focus(s);stamp(s);}justPlayed=true;render();return;}const k=STOPS[i++].k,ys=YEARS[k];
+    if(!ys||k==='pre'||k==='dutch'){if(ys)yi[k]=k==='pre'?bestPre():0;setStop(k,true);pt=setTimeout(next,3100);return;}
+    yi[k]=0;setStop(k,true);let j=0;const dt=Math.min(900,3000/ys.length);
+    const yy=()=>{if(!playing)return;j++;if(j<ys.length){setYear(j);pt=setTimeout(yy,dt);}else pt=setTimeout(next,700);};pt=setTimeout(yy,1500);};}
+function bestPre(){const S=story(sel);let bj=YEARS.pre.length-1,bn=-1;YEARS.pre.forEach((y,j)=>{const n=S.sites.filter(s=>s.from>=1950-y&&s.to<=1950-y).length;if(n>bn){bn=n;bj=j;}});return bj;}
+function stopPlay(){if(!playing)return;playing=false;clearTimeout(pt);render();}
+// ---- 故事線：每一站播完，出一張「下一站」卡（草稿 05_故事線與下一站草稿_20261201.md，Erica 2026-12-02 同意）----
+// 每一句的數字都來自 web/ 的資料檔；k 是播完停在哪一站看，y 是那一站的年份（沒有寫就用預設）
+const THREADS=[
+ {id:'jade',n:'玉之路',note:'站的順序是我們排的，不是玉走過的路',stops:[
+  {n:'花蓮萬榮・支亞干遺址',la:23.802,lo:121.436,k:'pre',h:'這裡是做玉的地方。往南一百一十多公里的卑南，也挖出玉器。'},
+  {n:'臺東市・卑南遺址',la:22.794,lo:121.120,k:'pre',h:'卑南文化的人不只住在臺東平原，往北到縱谷的富里也有。'},
+  {n:'花蓮富里・公埔遺址',la:23.187,lo:121.262,k:'pre',h:'翻過中央山脈，南投山裡的曲冰也出土玉器。'},
+  {n:'南投仁愛・曲冰遺址',la:23.955,lo:121.080,k:'pre',h:'北邊臺北盆地的芝山岩，也出土玉器。'},
+  {n:'臺北士林・芝山岩遺址',la:25.103,lo:121.531,k:'pre',h:'到了金屬器時代，蘇澳南邊的漢本同時挖出玉、鐵和瑪瑙。'},
+  {n:'宜蘭南澳・漢本遺址',la:24.327,lo:121.767,k:'pre'}]},
+ {id:'deer',n:'1650 年的鹿場',stops:[
+  {n:'彰化二林・二林社',la:23.899,lo:120.368,k:'dutch',y:1647,h:'二林社和南邊的諸羅山社，1650 年都被劃進荷蘭人的獵鹿場。'},
+  {n:'嘉義市・諸羅山社',la:23.481,lo:120.448,k:'dutch',y:1647,h:'諸羅山社 1647 年 993 人；往南的麻豆社多了將近一半。'},
+  {n:'臺南麻豆・麻豆社',la:23.182,lo:120.247,k:'dutch',y:1647,h:'隔壁的蕭壠社人更多，1647 年 1,907 人，是那一年戶口表上有人數的 104 個社裡最多的。'},
+  {n:'臺南佳里・蕭壠社',la:23.156,lo:120.180,k:'dutch',y:1647,h:'再往南是新港社，1647 年 980 人。'},
+  {n:'臺南新市・新港社',la:23.076,lo:120.283,k:'dutch',y:1647}]},
+ {id:'coast',n:'臺江變陸地',stops:[
+  {n:'臺南安南',la:23.05,lo:120.17,k:'dutch',y:1647,h:'地圖上的墨線是十七、十八世紀的海岸線，看看這一格在線的哪一邊。往東南七公里多就是府城。'}]},
+ {id:'school',n:'書院往北走',stops:[
+  {n:'臺南東門外・彌陀室書院',la:22.998,lo:120.233,k:'qing',y:1893,h:'中研院圖層上臺南最早的書院記在 1692 年；臺南在 1683 年就有叫做書院的地方，早期比較像義學。南邊左營的屏山書院記在 1709 年。'},
+  {n:'高雄左營・屏山書院',la:22.689,lo:120.299,k:'qing',y:1893,h:'臺中以北要等到 1763 年，第一所書院在今天的新北泰山。'},
+  {n:'新北泰山・明志書院',la:25.047,lo:121.426,k:'qing',y:1893,h:'1812 年，宜蘭有了仰山書院。'},
+  {n:'宜蘭市・仰山書院',la:24.758,lo:121.751,k:'qing',y:1893,h:'盆地中央的艋舺，學海書院 1843 年落成。'},
+  {n:'臺北萬華・學海書院',la:25.036,lo:121.496,k:'qing',y:1893,h:'圖層上最晚的一所，記在 1895 年的基隆。'},
+  {n:'基隆・崇基書院',la:25.083,lo:121.690,k:'qing',y:1893}]},
+ {id:'grow',n:'長最快、少最多',note:'山地鄉不比，1925 年的統計沒有算住在「蕃地」的人',stops:[
+  {n:'新北永和（這一格連萬華也在內）',la:25.008,lo:121.515,k:'now',h:'永和全區 1925 年約 2,520 人（照面積估的），今天 211,536 人，長了約 84 倍；地圖上這一格跨過新店溪，連萬華也在內，所以格子的倍數小得多。往東二十多公里的平溪，人只剩一半。'},
+  {n:'新北平溪',la:25.025,lo:121.738,k:'jp',y:1925,h:'平溪全區 1925 年約 7,346 人，今天 3,900 人。隔壁雙溪全區也少了將近一半，約 14,093 人到 7,442 人。'},
+  {n:'新北雙溪',la:25.035,lo:121.866,k:'jp',y:1925,h:'臺南的北門，人也比 1925 年少了四成。'},
+  {n:'臺南北門',la:23.27,lo:120.13,k:'now'}]}];
+const nearCell=(la,lo)=>{let b=-1,bd=1e9;D.hexes.forEach((h,i)=>{const d=((h[0]-la)*KLAT)**2+((h[1]-lo)*KLON)**2;if(d<bd){bd=d;b=i;}});return b;};
+const ALL=[];THREADS.forEach((t,ti)=>t.stops.forEach((s,si)=>{s.t=ti;s.i=si;s.id=t.id+si;s.cell=nearCell(s.la,s.lo);ALL.push(s);}));
+const nextOf=s=>{const t=THREADS[s.t];return s.i+1<t.stops.length?t.stops[s.i+1]:THREADS[(s.t+1)%THREADS.length].stops[0];};
+const hookOf=s=>s.h||('這條線走完了。換一條：'+THREADS[(s.t+1)%THREADS.length].n+'。');
+let selStop=null, justPlayed=false;
+const here=()=>selStop&&selStop.cell===sel?selStop:null;
+// 蓋章：走過（播完或從故事線點過去）的站記在這台瀏覽器裡
+const SEEN=(()=>{try{return new Set(JSON.parse(localStorage.getItem('tw30k_seen')||'[]'));}catch(e){return new Set();}})();
+const lineDone=t=>THREADS[t].stops.every(x=>SEEN.has(x.id));
+let doneNow=-1;
+function stamp(s){const was=lineDone(s.t);SEEN.add(s.id);try{localStorage.setItem('tw30k_seen',JSON.stringify([...SEEN]));}catch(e){}if(!was&&lineDone(s.t))doneNow=s.t;drawSeals();}
+const seals=L.layerGroup().addTo(map);
+function drawSeals(){seals.clearLayers();ALL.forEach(s=>{const on=SEEN.has(s.id);L.marker([s.la,s.lo],{zIndexOffset:500,title:s.n,icon:L.divIcon({className:'seal'+(on?' on':''),iconSize:[44,44],iconAnchor:[22,22],html:'<i></i>'})}).on('click',()=>{track('tw30k_seal_click',{position:THREADS[s.t].id});goTo(s,true,'seal');}).addTo(seals);});
+  const el=document.getElementById('seen');if(el)el.textContent='故事站已走訪 '+[...SEEN].filter(id=>ALL.some(s=>s.id===id)).length+'／'+ALL.length;}
+function focus(s){if(YEARS[s.k])yi[s.k]=s.k==='pre'?bestPre():Math.max(0,YEARS[s.k].indexOf(s.y));setStop(s.k,!playing);}
+function goTo(s,auto,from){stopPlay();doneNow=-1;selStop=s;playFrom=from||null;sel=s.cell;justPlayed=false;if(auto){play();}else{const h=D.hexes[sel];map.setView([h[0],h[1]],10,{animate:false});focus(s);stamp(s);}}
+function doneCard(ti){const t=THREADS[ti];return '<div class="done" id="done"><div class="dk">臺 灣 三 萬 年</div><div class="dt">走完「'+esc(t.n)+'」</div><div class="ds">'+t.stops.map(()=>'<i></i>').join('')+'</div><ol>'+t.stops.map(x=>'<li>'+esc(x.n)+'</li>').join('')+'</ol>'+(t.note?'<p class="dn">'+esc(t.note)+'</p>':'')+'<button id="share">複製這條線的連結</button><div class="cp" id="cpmsg"></div></div>';}
+function nextCard(){const s=here();
+  if(s){const n=nextOf(s),t=THREADS[s.t];return (doneNow===s.t?doneCard(s.t):'')+'<div class="next'+(justPlayed?' pulse':'')+'"><div class="nk">'+esc(t.n)+'　'+(s.i+1)+'／'+t.stops.length+(t.note?'<span class="nn">'+esc(t.note)+'</span>':'')+'</div><p>'+esc(hookOf(s))+'</p><button id="go">下一站：'+esc(n.n)+'　▶</button><button id="rnd" class="lite">隨機換一個地方</button></div>';}
+  const h=D.hexes[sel],n=ALL.slice().sort((a,b)=>((a.la-h[0])**2+(a.lo-h[1])**2)-((b.la-h[0])**2+(b.lo-h[1])**2))[0];
+  return '<div class="next"><div class="nk">附近的故事</div><p>離這裡最近的故事站是「'+esc(n.n)+'」，在「'+esc(THREADS[n.t].n)+'」這條線上。</p><button id="go">去看：'+esc(n.n)+'　▶</button><button id="rnd" class="lite">隨機換一個地方</button></div>';}
+function wireShare(){const b=document.getElementById('share');if(!b)return;const s=here(),t=THREADS[s.t],f=t.stops[0],msg=document.getElementById('cpmsg');
+  const url=location.href.split('#')[0]+'#'+f.la+','+f.lo+','+f.k+(f.y?','+f.y:'')+',play',txt='我在「臺灣三萬年」走完了「'+t.n+'」：'+t.stops.map(x=>x.n).join('、')+'。 '+url;
+  b.onclick=()=>{const ok=()=>{msg.textContent='已複製，可以貼給朋友。';},no=()=>{msg.textContent=txt;};
+    try{navigator.clipboard.writeText(txt).then(ok,no);}catch(e){no();}};}
+function wireNext(){wireShare();const g=document.getElementById('go'),r=document.getElementById('rnd');if(!g)return;const s=here();
+  g.onclick=()=>{const h=D.hexes[sel];const t=s?nextOf(s):ALL.slice().sort((a,b)=>((a.la-h[0])**2+(a.lo-h[1])**2)-((b.la-h[0])**2+(b.lo-h[1])**2))[0];track('tw30k_story_click',{position:s?'next':'near'});goTo(t,true,s?'next':'near');};
+  r.onclick=()=>{track('tw30k_story_click',{position:'random'});const pool=ALL.filter(x=>x!==s);goTo(pool[Math.floor(Math.random()*pool.length)],true,'random');};}
+// 手機：抽屜可以往上拉滿，點把手也可以切換；播放時自動收回，讓地圖看得到
+const GRAB=()=>'<button class="grab" id="grab" aria-label="拉開或收起說明">'+(document.getElementById('drawer').classList.contains('full')?'往下收起':'往上拉開')+'</button>';
+function sheet(full){const dr=document.getElementById('drawer');dr.classList.toggle('full',!!full);const g=document.getElementById('grab');if(g)g.textContent=full?'往下收起':'往上拉開';setTimeout(()=>map.invalidateSize(),300);}
+function wireGrab(){const g=document.getElementById('grab'),dr=document.getElementById('drawer');if(!g)return;let y0=null,h0=0,moved=false;
+  g.onclick=()=>{if(moved){moved=false;return;}sheet(!dr.classList.contains('full'));};
+  g.addEventListener('touchstart',e=>{y0=e.touches[0].clientY;h0=dr.getBoundingClientRect().height;moved=false;dr.classList.add('drag');},{passive:true});
+  g.addEventListener('touchmove',e=>{if(y0==null)return;const dy=y0-e.touches[0].clientY;if(Math.abs(dy)>6)moved=true;dr.style.height=Math.max(120,Math.min(innerHeight-56,h0+dy))+'px';e.preventDefault();},{passive:false});
+  g.addEventListener('touchend',()=>{if(y0==null)return;const h=dr.getBoundingClientRect().height;dr.classList.remove('drag');dr.style.height='';y0=null;if(moved)sheet(h>innerHeight*.6);});}
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a');if(!a)return;if(a.dataset.t)track('tw30k_detail_click',{position:a.dataset.t},true);else if(a.dataset.intro)track('tw30k_intro_click',{position:a.dataset.intro},true);});
+const SHORT={ice:'冰期',pre:'史前',dutch:'荷蘭',mz:'明鄭',qing:'清代',jp:'日治',pw:'戰後',now:'今天'};
+const sb=document.getElementById('stops');STOPS.forEach(s=>{const b=document.createElement('button');b.dataset.k=s.k;b.innerHTML='<b><span class="lg">'+s.n+'</span><span class="sh">'+SHORT[s.k]+'</span></b><small>'+s.t+'</small>';b.onclick=()=>{track('tw30k_stop_click',{position:s.k});stopPlay();setStop(s.k,true);};sb.appendChild(b);});
+map.on('click',e=>{let best=-1,bd=1e9;D.hexes.forEach((h,i)=>{const d=((h[0]-e.latlng.lat)*KLAT)**2+((h[1]-e.latlng.lng)*KLON)**2;if(d<bd){bd=d;best=i;}});if(bd>R*R*1.2||D.hexes[best][4]<.5)return;track('tw30k_cell_click',{place:placeOf(best)});stopPlay();sheet(false);sel=best;justPlayed=false;const cc=eightCards(story(sel)).find(c=>c.k===cur);if(cc&&!cc.v){setStop('now');return;}drawMarks(cur);render();ui();});
+// 網址 #緯度,經度,站,年 可以指定，加 ,play 直接播放；沒有指定就打開士林一格、今天那一站
+const m0=/#(-?[\d.]+),(-?[\d.]+)(?:,([a-z]+))?(?:,(-?\d+))?(,play)?/.exec(location.hash);const la=m0?+m0[1]:25.095,lo=m0?+m0[2]:121.525,k0=m0&&m0[3]&&SI(m0[3])>=0?m0[3]:'now';
+if(m0&&m0[4]&&YEARS[k0]){const j=YEARS[k0].indexOf(+m0[4]);if(j>=0)yi[k0]=j;}
+let best=-1,bd=1e9;D.hexes.forEach((h,i)=>{const d=((h[0]-la)*KLAT)**2+((h[1]-lo)*KLON)**2;if(d<bd){bd=d;best=i;}});sel=best;
+const fit=()=>map.fitBounds([[21.85,119.3],[25.35,122.1]],{animate:false,paddingTopLeft:[0,20],paddingBottomRight:[0,window.innerWidth>820?170:60]});const sz=map.getSize();if(sz.x&&sz.y)fit();else map.once('resize',fit);
+drawSeals();window.__s=map;track('tw30k_ready');
+if(m0){const st=ALL.find(x=>x.cell===sel);if(st)selStop=st;setStop(k0);if(m0[5]){playFrom='link';play();}}
+else{const THIN=new Set(['jade0','grow1','grow2','grow3']),OPEN=ALL.filter(x=>!THIN.has(x.id)),s=OPEN[Math.floor(Math.random()*OPEN.length)];selStop=s;sel=s.cell;setStop('now');setTimeout(()=>{if(!playing&&sel===s.cell){playFrom='auto';play();}},1200);}
+})();
+</script></body></html>
