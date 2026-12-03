@@ -7,7 +7,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="台灣歷史地圖：三萬年的史前文化與遺址，一張互動地圖看完｜臺灣三萬年">
 <meta property="og:description" content="從三萬年前的冰期海岸到今天的村里，八個年代在同一張互動地圖上：史前遺址、荷蘭與明鄭的社、清代縣界與人口、日治街庄。點一個地方，看它每個年代的樣子。">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@31c70409a0a784e66e3c7dd08c68605e5053162d/img/og_1200x630.jpg">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@327e2653aa40c9e6bf3abe4b264a3abb1b8b7320/img/og_taiwan_1200x630.jpg">
+<meta property="og:image:alt" content="台灣本島與澎湖的六角格地圖，旁邊寫著臺灣三萬年、台灣歷史地圖">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="zh_TW">
@@ -114,6 +115,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 #intro li::before{content:counter(n);font-weight:900;color:var(--ver);text-align:center}
 #intro .fine{font-size:11.5px;color:var(--ink3);line-height:1.6;margin:0 0 12px}
 #intro .go{font:inherit;font-size:15px;font-weight:600;width:100%;min-height:44px;background:var(--ver);color:var(--paper);border:0;cursor:pointer;letter-spacing:.08em}
+#selfBtn{position:absolute;z-index:1200;right:calc(420px + 12px);top:calc(84px + env(safe-area-inset-top,0px));font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 16px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:20px;cursor:pointer;box-shadow:0 1px 4px rgba(43,36,28,.25)}
 #intro .self{font:inherit;font-size:13px;width:100%;min-height:44px;background:none;border:0;color:var(--ink2);text-decoration:underline;cursor:pointer}
 .how{font:inherit;font-size:12px;background:none;border:1px solid var(--ink);color:var(--ink);padding:0 10px;min-height:44px;margin-top:6px;cursor:pointer;letter-spacing:.08em}
 /* 手機抽屜的把手（電腦版不顯示） */
@@ -131,7 +133,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 .finds{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.finds span{font-size:10.5px;border:1px solid var(--ink3);padding:0 4px;color:var(--ink2)}
 @media (prefers-reduced-motion:reduce){.ic svg,.firsts li{animation:none}#banner,#banner>div{transition:none}}
 @media (max-width:820px){
- #map{right:0;bottom:46vh}
+ #map{right:0;bottom:46vh}#selfBtn{right:calc(12px + env(safe-area-inset-right,0px));top:calc(124px + env(safe-area-inset-top,0px))}
  #drawer{top:auto;height:46vh;width:auto;left:0;border-left:0;border-top:1.5px solid var(--ink);box-shadow:none;padding:0 16px 24px;z-index:1100;transition:height .25s}
  #drawer.full{height:calc(100% - 56px);box-shadow:0 -6px 18px rgba(43,36,28,.25)}
  #drawer.drag{transition:none}
@@ -148,11 +150,12 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 }
 </style></head><body>
 <div id="map"></div>
+<button id="selfBtn" hidden>我自己逛</button>
 <div class="cart"><h1>臺灣三萬年<span class="sub">台灣歷史地圖</span></h1><div id="seen" class="seen"></div><p>點任何一格，看那塊地的三萬年。紅框方章是故事站，播完會蓋章。墨線的格子是那個時代沒有紀錄的地方。</p><button class="how" id="how">怎麼玩</button></div>
 <div class="tlw"><svg id="tl" role="img" aria-label="三萬年時間尺，標出現在看的年代"></svg><div id="yrow" hidden><button id="yp" aria-label="上一年">◀</button><input type="range" id="yr" step="1"><button id="yn" aria-label="下一年">▶</button><span id="yl"></span></div></div>
 <div class="stops" id="stops"></div>
 <div id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT"><div class="card">
-<div class="pics"><img class="girl" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@31c70409a0a784e66e3c7dd08c68605e5053162d/img/girl_run_a.webp" alt="追著小黑跑的少女" width="760" height="829"><img class="dog" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@31c70409a0a784e66e3c7dd08c68605e5053162d/img/dog_run_a.webp" alt="叼著手環繩子跑的小黑" width="760" height="303"></div>
+<div class="pics"><img class="girl" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@327e2653aa40c9e6bf3abe4b264a3abb1b8b7320/img/girl_run_a.webp" alt="追著小黑跑的少女" width="760" height="829"><img class="dog" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@327e2653aa40c9e6bf3abe4b264a3abb1b8b7320/img/dog_run_a.webp" alt="叼著手環繩子跑的小黑" width="760" height="303"></div>
 <h2 id="introT">小黑跑進了三萬年</h2>
 <p class="why">點任何一個地方，<br>就能看到那裡從三萬年前到現在，<br>人和事物怎麼變。</p>
 <p class="lead">1990 年，十三行的考古現場。少女的手環斷了，小黑狗叼著繩子跑掉，一路跑進這張地圖。</p>
@@ -168,7 +171,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <div id="banner"><div><div class="by"></div><div class="bt"></div><div class="bs"></div></div></div>
 <aside id="drawer"></aside>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@31c70409a0a784e66e3c7dd08c68605e5053162d/data_lite.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@327e2653aa40c9e6bf3abe4b264a3abb1b8b7320/data_lite.js"></script>
 <script>
 // 追蹤（八之七；口徑：08_上線準備_20261202/06_追蹤口徑_分析與洞察定案_20261202.md v1）
 // ?noga=1 寫在查詢字或井號最後都認，存 sessionStorage，整個分頁不載入 gtag。
@@ -384,7 +387,7 @@ function chart(S){const W=372,Hh=150,L0=34,R0=W-6,T=10,B=Hh-22,x=y=>L0+(y-1640)/
   if(pts.length)s+='<polyline fill="none" stroke="#2b241c" stroke-width="1.8" stroke-linejoin="round" points="'+pts.map(o=>x(o.y)+','+y(o.d)).join(' ')+'"/>'+pts.map(o=>'<circle cx="'+x(o.y)+'" cy="'+y(o.d)+'" r="2.4" fill="#2b241c"/>').join('');
   const cy=curYear();if(cy!=null&&cy>=1640)s+='<line x1="'+x(cy)+'" x2="'+x(cy)+'" y1="'+T+'" y2="'+B+'" stroke="#a8342a" stroke-width="2" opacity=".35"/>';
   return s+'</svg>';}
-function render(){const dr=document.getElementById('drawer');
+function render(){const sbn=document.getElementById('selfBtn');if(sbn)sbn.hidden=!playing;const dr=document.getElementById('drawer');
   if(sel==null){dr.innerHTML=GRAB()+'<div class="kicker">使用方法</div><div class="place">點一格</div><p class="hint">地圖上任一格都可以點。右邊會列出這塊地從冰期到今天的八站。</p>';wireGrab();return;}
   const S=story(sel),C=eightCards(S),st=STOPS.find(s=>s.k===cur),cc=C.find(c=>c.k===cur);
   let big='',cap='',num=null;
@@ -457,7 +460,7 @@ function tlDraw(){const W=tl.clientWidth||600;if(!W)return;tl.innerHTML='';tl.se
 function ui(){const ys=YEARS[cur];yrow.hidden=!ys;
   if(ys){yr.min=0;yr.max=ys.length-1;yr.value=yi[cur];const y=ys[yi[cur]];yl.textContent=(cur==='pre'?yTxt(y)+'（西元 '+(y<0?'前 '+(-y).toLocaleString():y)+' 年）':y+' 年')+'　'+(yi[cur]+1)+'／'+ys.length;}
   tlDraw();
-  if(sel!=null){const h=D.hexes[sel],y=curYear();try{history.replaceState(null,'','#'+h[0].toFixed(3)+','+h[1].toFixed(3)+','+cur+(YEARS[cur]?','+y:''));}catch(e){}}}
+  if(sel!=null){const h=D.hexes[sel],y=curYear();try{history.replaceState(null,'','#'+hashName(story(sel).place)+','+h[0].toFixed(2)+','+h[1].toFixed(2)+','+cur+(YEARS[cur]?','+y:''));}catch(e){}}}
 yr.addEventListener('input',()=>{track('tw30k_year_change',{position:'slider'});stopPlay();setYear(+yr.value);});
 document.getElementById('yp').onclick=()=>{track('tw30k_year_change',{position:'arrow'});stopPlay();setYear(yi[cur]-1);};document.getElementById('yn').onclick=()=>{track('tw30k_year_change',{position:'arrow'});stopPlay();setYear(yi[cur]+1);};
 // 鍵盤：左右鍵先在這一站的年份裡走，走到頭換站
@@ -466,9 +469,13 @@ document.addEventListener('keydown',e=>{if(e.target===yr||(e.key!=='ArrowLeft'&&
   else{const i=SI(cur)+d;if(i>=0&&i<STOPS.length){const k=STOPS[i].k;if(YEARS[k])yi[k]=d>0?0:YEARS[k].length-1;setStop(k,true);}}e.preventDefault();});
 window.addEventListener('resize',tlDraw);
 // 播放這裡的三萬年：鏡頭拉到選的格子，八站依序走；有好幾年的站，年份在站內一格一格往前
+// 版本 37：網址開頭的地名，只當顯示用，讀網址時定位看經緯度。規則依序：
+// 1. 拿掉括號裡的說明與逗號、井字號、空白；2. 有「・」取後半（臺南麻豆・麻豆社 → 麻豆社）；
+// 3. 開頭是兩個字加縣或市就拿掉（高雄市桃源區 → 桃源區）；4. 結尾的區鄉鎮市拿掉，剩一個字就保留（桃源區 → 桃源、東區 → 東區）；5. 最長 8 字。
+function hashName(p){p=String(p||'').replace(/[（(][^）)]*[）)]/g,'').replace(/[,#\s]/g,'');if(p.includes('・'))p=p.split('・').pop();const m=/^..[縣市](.+)$/.exec(p);if(m)p=m[1];const t=/^(.+?)[區鄉鎮市]$/.exec(p);if(t&&t[1].length>=2)p=t[1];return p.slice(0,8)||'這一格';}
 let playing=false,pt=0;
 let playFrom='button';
-function play(){if(sel==null)return;playing=true;sheet(false);const src=playFrom;playFrom='button';if(src)track('tw30k_play',{position:src});const h=D.hexes[sel];let i=0;
+function play(){if(sel==null)return;playing=true;sheet(false);document.getElementById('selfBtn').hidden=false;const src=playFrom;playFrom='button';if(src)track('tw30k_play',{position:src});const h=D.hexes[sel];let i=0;
   const pin=L.marker([h[0],h[1]],{interactive:false,zIndexOffset:3000,icon:L.divIcon({className:'pin',iconSize:null,iconAnchor:[0,0],html:'<i></i><b>'+esc(story(sel).place)+'</b>'})});
   if(map.getZoom()<9){fit();pin.addTo(map);pt=setTimeout(()=>{map.removeLayer(pin);if(!playing)return;map.setView([h[0],h[1]],9,{animate:false});next();},1400);}else{map.setView([h[0],h[1]],9,{animate:false});pt=setTimeout(()=>next(),0);}
   const next=()=>{if(!playing)return;if(i>=STOPS.length){playing=false;if(src)track('tw30k_play_complete',{position:src});const s=here();if(s){focus(s);stamp(s);}justPlayed=true;render();return;}const k=STOPS[i++].k,ys=YEARS[k];
@@ -477,6 +484,8 @@ function play(){if(sel==null)return;playing=true;sheet(false);const src=playFrom
     const yy=()=>{if(!playing)return;j++;if(j<ys.length){setYear(j);pt=setTimeout(yy,dt);}else pt=setTimeout(next,700);};pt=setTimeout(yy,1500);};}
 function bestPre(){const S=story(sel);let bj=YEARS.pre.length-1,bn=-1;YEARS.pre.forEach((y,j)=>{const n=S.sites.filter(s=>s.from>=1950-y&&s.to<=1950-y).length;if(n>bn){bn=n;bj=j;}});return bj;}
 function stopPlay(){if(!playing)return;playing=false;clearTimeout(pt);render();}
+// 版本 37：播放中地圖上的「我自己逛」（Erica 2026-12-03：「也有一個可以隨時切換回來自己選擇的按鈕」）。停在當下那一格與那個年代。GA 事件等【數據】分析與洞察定名
+document.getElementById('selfBtn').onclick=()=>{stopPlay();};
 // ---- 故事線：每一站播完，出一張「下一站」卡（草稿 05_故事線與下一站草稿_20261201.md，Erica 2026-12-02 同意）----
 // 每一句的數字都來自 web/ 的資料檔；k 是播完停在哪一站看，y 是那一站的年份（沒有寫就用預設）
 const THREADS=[
@@ -519,7 +528,7 @@ const lineDone=t=>THREADS[t].stops.every(x=>SEEN.has(x.id));
 let doneNow=-1;
 function stamp(s){const was=lineDone(s.t);SEEN.add(s.id);try{localStorage.setItem('tw30k_seen',JSON.stringify([...SEEN]));}catch(e){}if(!was&&lineDone(s.t))doneNow=s.t;drawSeals();}
 const seals=L.layerGroup().addTo(map);
-function drawSeals(){seals.clearLayers();ALL.forEach(s=>{const on=SEEN.has(s.id);L.marker([s.la,s.lo],{zIndexOffset:500,title:s.n,icon:L.divIcon({className:'seal'+(on?' on':''),iconSize:[44,44],iconAnchor:[22,22],html:'<i></i>'})}).on('click',()=>{track('tw30k_seal_click',{position:THREADS[s.t].id});goTo(s,true,'seal');}).addTo(seals);});
+function drawSeals(){seals.clearLayers();ALL.forEach(s=>{const on=SEEN.has(s.id);L.marker([s.la,s.lo],{zIndexOffset:500,title:s.n,icon:L.divIcon({className:'seal'+(on?' on':''),iconSize:[16,16],iconAnchor:[8,8],html:'<i></i>'})}).on('click',()=>{track('tw30k_seal_click',{position:THREADS[s.t].id});goTo(s,true,'seal');}).addTo(seals);});
   const el=document.getElementById('seen');if(el)el.textContent='故事站已走訪 '+[...SEEN].filter(id=>ALL.some(s=>s.id===id)).length+'／'+ALL.length;}
 function focus(s){if(YEARS[s.k])yi[s.k]=s.k==='pre'?bestPre():Math.max(0,YEARS[s.k].indexOf(s.y));setStop(s.k,!playing);}
 function goTo(s,auto,from){stopPlay();doneNow=-1;selStop=s;playFrom=from||null;sel=s.cell;justPlayed=false;if(auto){play();}else{const h=D.hexes[sel];map.setView([h[0],h[1]],10,{animate:false});focus(s);stamp(s);}}
@@ -552,9 +561,11 @@ document.getElementById('how').onclick=()=>openIntro(null);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.getElementById('intro');if(!b.hidden)b.querySelector('.go').click();}});
 const SHORT={ice:'冰期',pre:'史前',dutch:'荷蘭',mz:'明鄭',qing:'清代',jp:'日治',pw:'戰後',now:'今天'};
 const sb=document.getElementById('stops');STOPS.forEach(s=>{const b=document.createElement('button');b.dataset.k=s.k;b.innerHTML='<b><span class="lg">'+s.n+'</span><span class="sh">'+SHORT[s.k]+'</span></b><small>'+s.t+'</small>';b.onclick=()=>{track('tw30k_stop_click',{position:s.k});stopPlay();setStop(s.k,true);};sb.appendChild(b);});
-map.on('click',e=>{let best=-1,bd=1e9;D.hexes.forEach((h,i)=>{const d=((h[0]-e.latlng.lat)*KLAT)**2+((h[1]-e.latlng.lng)*KLON)**2;if(d<bd){bd=d;best=i;}});if(bd>R*R*1.2||D.hexes[best][4]<.5)return;track('tw30k_cell_click',{place:placeOf(best)});stopPlay();sheet(false);sel=best;justPlayed=false;const cc=eightCards(story(sel)).find(c=>c.k===cur);if(cc&&!cc.v){setStop('now');return;}drawMarks(cur);render();ui();});
+// 版本 37：點到陸地不到一半的格子（澎湖、海岸），先找兩格半徑內陸地過半的格子；找不到但這格有一成以上陸地（七美、望安這種小島）就選它；真的是海才不理會
+map.on('click',e=>{let best=-1,bd=1e9;D.hexes.forEach((h,i)=>{const d=((h[0]-e.latlng.lat)*KLAT)**2+((h[1]-e.latlng.lng)*KLON)**2;if(d<bd){bd=d;best=i;}});if(bd>R*R*1.2)return;if(D.hexes[best][4]<.5){let b2=-1,d2=1e9;D.hexes.forEach((h,i)=>{if(h[4]<.5)return;const d=((h[0]-e.latlng.lat)*KLAT)**2+((h[1]-e.latlng.lng)*KLON)**2;if(d<d2){d2=d;b2=i;}});if(b2>=0&&d2<=4*R*R)best=b2;else if(D.hexes[best][4]<.1)return;}track('tw30k_cell_click',{place:placeOf(best)});stopPlay();sheet(false);sel=best;justPlayed=false;const cc=eightCards(story(sel)).find(c=>c.k===cur);if(cc&&!cc.v){setStop('now');return;}drawMarks(cur);render();ui();});
 // 網址 #緯度,經度,站,年 可以指定，加 ,play 直接播放；沒有指定就打開士林一格、今天那一站
-const m0=/#(-?[\d.]+),(-?[\d.]+)(?:,([a-z]+))?(?:,(-?\d+))?(,play)?/.exec(location.hash);const la=m0?+m0[1]:25.095,lo=m0?+m0[2]:121.525,k0=m0&&m0[3]&&SI(m0[3])>=0?m0[3]:'now';
+// 版本 37 起寫成 #地名,緯度,經度,站,年；舊的 #緯度,經度,站,年 照讀（地名那段只當顯示用）
+const m0=/#(?:[^,]*[^\d.,\-][^,]*,)?(-?[\d.]+),(-?[\d.]+)(?:,([a-z]+))?(?:,(-?\d+))?(,play)?/.exec(location.hash);const la=m0?+m0[1]:25.095,lo=m0?+m0[2]:121.525,k0=m0&&m0[3]&&SI(m0[3])>=0?m0[3]:'now';
 if(m0&&m0[4]&&YEARS[k0]){const j=YEARS[k0].indexOf(+m0[4]);if(j>=0)yi[k0]=j;}
 let best=-1,bd=1e9;D.hexes.forEach((h,i)=>{const d=((h[0]-la)*KLAT)**2+((h[1]-lo)*KLON)**2;if(d<bd){bd=d;best=i;}});sel=best;
 const fit=()=>map.fitBounds([[21.85,119.3],[25.35,122.1]],{animate:false,paddingTopLeft:[0,20],paddingBottomRight:[0,window.innerWidth>820?170:60]});const sz=map.getSize();if(sz.x&&sz.y)fit();else map.once('resize',fit);
