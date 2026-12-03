@@ -474,8 +474,8 @@ window.addEventListener('resize',tlDraw);
 // 3. 開頭是兩個字加縣或市就拿掉（高雄市桃源區 → 桃源區）；4. 結尾的區鄉鎮市拿掉，剩一個字就保留（桃源區 → 桃源、東區 → 東區）；5. 最長 8 字。
 function hashName(p){p=String(p||'').replace(/[（(][^）)]*[）)]/g,'').replace(/[,#\s]/g,'');if(p.includes('・'))p=p.split('・').pop();const m=/^..[縣市](.+)$/.exec(p);if(m)p=m[1];const t=/^(.+?)[區鄉鎮市]$/.exec(p);if(t&&t[1].length>=2)p=t[1];return p.slice(0,8)||'這一格';}
 let playing=false,pt=0;
-let playFrom='button';
-function play(){if(sel==null)return;playing=true;sheet(false);document.getElementById('selfBtn').hidden=false;const src=playFrom;playFrom='button';if(src)track('tw30k_play',{position:src});const h=D.hexes[sel];let i=0;
+let playFrom='button',playSrc=null;  // playSrc：這次播放的來源，給「我自己逛」的事件用（分析與洞察口徑 v5）
+function play(){if(sel==null)return;playing=true;sheet(false);document.getElementById('selfBtn').hidden=false;const src=playFrom;playFrom='button';playSrc=src;if(src)track('tw30k_play',{position:src});const h=D.hexes[sel];let i=0;
   const pin=L.marker([h[0],h[1]],{interactive:false,zIndexOffset:3000,icon:L.divIcon({className:'pin',iconSize:null,iconAnchor:[0,0],html:'<i></i><b>'+esc(story(sel).place)+'</b>'})});
   if(map.getZoom()<9){fit();pin.addTo(map);pt=setTimeout(()=>{map.removeLayer(pin);if(!playing)return;map.setView([h[0],h[1]],9,{animate:false});next();},1400);}else{map.setView([h[0],h[1]],9,{animate:false});pt=setTimeout(()=>next(),0);}
   const next=()=>{if(!playing)return;if(i>=STOPS.length){playing=false;if(src)track('tw30k_play_complete',{position:src});const s=here();if(s){focus(s);stamp(s);}justPlayed=true;render();return;}const k=STOPS[i++].k,ys=YEARS[k];
@@ -485,7 +485,7 @@ function play(){if(sel==null)return;playing=true;sheet(false);document.getElemen
 function bestPre(){const S=story(sel);let bj=YEARS.pre.length-1,bn=-1;YEARS.pre.forEach((y,j)=>{const n=S.sites.filter(s=>s.from>=1950-y&&s.to<=1950-y).length;if(n>bn){bn=n;bj=j;}});return bj;}
 function stopPlay(){if(!playing)return;playing=false;clearTimeout(pt);render();}
 // 版本 37：播放中地圖上的「我自己逛」（Erica 2026-12-03：「也有一個可以隨時切換回來自己選擇的按鈕」）。停在當下那一格與那個年代。GA 事件等【數據】分析與洞察定名
-document.getElementById('selfBtn').onclick=()=>{stopPlay();};
+document.getElementById('selfBtn').onclick=()=>{if(playing&&playSrc)track('tw30k_self_explore',{position:playSrc});stopPlay();};
 // ---- 故事線：每一站播完，出一張「下一站」卡（草稿 05_故事線與下一站草稿_20261201.md，Erica 2026-12-02 同意）----
 // 每一句的數字都來自 web/ 的資料檔；k 是播完停在哪一站看，y 是那一站的年份（沒有寫就用預設）
 const THREADS=[
@@ -555,7 +555,7 @@ function wireGrab(){const g=document.getElementById('grab'),dr=document.getEleme
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a');if(!a)return;if(a.dataset.t)track('tw30k_detail_click',{position:a.dataset.t},true);else if(a.dataset.intro)track('tw30k_intro_click',{position:a.dataset.intro},true);});
 // 說明卡：第一次進來自動打開；左上「怎麼玩」可以再打開
 function openIntro(after){const box=document.getElementById('intro');box.hidden=false;const close=()=>{box.hidden=true;try{localStorage.setItem('tw30k_intro','1');}catch(e){}if(after){const f=after;after=null;f();}};
-  document.getElementById('introGo').onclick=close;document.getElementById('introSelf').onclick=()=>{after=null;close();};
+  document.getElementById('introGo').onclick=close;document.getElementById('introSelf').onclick=()=>{if(after)track('tw30k_self_explore',{position:'dialog_skip'});after=null;close();};  // 只有首次進頁、有自動播放在等時才送
   box.onclick=e=>{if(e.target===box)close();};document.getElementById('introGo').focus();}
 document.getElementById('how').onclick=()=>openIntro(null);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const b=document.getElementById('intro');if(!b.hidden)b.querySelector('.go').click();}});
@@ -571,8 +571,8 @@ let best=-1,bd=1e9;D.hexes.forEach((h,i)=>{const d=((h[0]-la)*KLAT)**2+((h[1]-lo
 const fit=()=>map.fitBounds([[21.85,119.3],[25.35,122.1]],{animate:false,paddingTopLeft:[0,20],paddingBottomRight:[0,window.innerWidth>820?170:60]});const sz=map.getSize();if(sz.x&&sz.y)fit();else map.once('resize',fit);
 drawSeals();window.__s=map;track('tw30k_ready');
 if(m0){const st=ALL.find(x=>x.cell===sel);if(st)selStop=st;setStop(k0);if(m0[5]){playFrom='link';play();}}
-else{const THIN=new Set(['jade0','grow1','grow2','grow3']),OPEN=ALL.filter(x=>!THIN.has(x.id)),s=OPEN[Math.floor(Math.random()*OPEN.length)];selStop=s;sel=s.cell;setStop('now');const go=()=>setTimeout(()=>{if(!playing&&sel===s.cell){playFrom='auto';play();}},1200);
+else{const THIN=new Set(['jade0','grow1','grow2','grow3']),OPEN=ALL.filter(x=>!THIN.has(x.id)),s=OPEN[Math.floor(Math.random()*OPEN.length)];selStop=s;sel=s.cell;setStop('now');const go=(src)=>setTimeout(()=>{if(!playing&&sel===s.cell){playFrom=src;play();}},1200);  // 版本 38：首次進頁經說明卡開始的播放記 dialog，auto 只留給回訪者
   let seenIntro=false;try{seenIntro=localStorage.getItem('tw30k_intro')==='1';}catch(e){}
-  if(seenIntro)go();else openIntro(go);}
+  if(seenIntro)go('auto');else openIntro(()=>go('dialog'));}
 })();
 </script></body></html>
