@@ -7,8 +7,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="台灣歷史地圖：三萬年的史前文化與遺址，一張互動地圖看完｜臺灣三萬年">
 <meta property="og:description" content="從三萬年前的冰期海岸到今天的村里，八個年代在同一張互動地圖上：史前遺址、荷蘭與明鄭的社、清代縣界與人口、日治街庄。點一個地方，看它每個年代的樣子。">
-<meta property="og:image" content="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@7a49cb3e074f7467b15ca973e6bd7b12418e36c5/img/og_story_1200x630.jpg">
-<meta property="og:image:alt" content="少女追著小黑狗往右跑，旁邊是臺南安南在約兩萬年前、1661、1811、2025 四個時代的地圖，寫著臺灣三萬年，點一個地方，看它三萬年怎麼變">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@100f430b9c8363389bdb26dc7c0b151c1b000d9e/img/og_story_1200x630.jpg">
+<meta property="og:image:alt" content="少女追著小黑狗往右跑，旁邊是臺南安南在約兩萬年前、1661、1811、2025 四個時代的地圖，寫著臺灣三萬年，點一個地方，看它三萬年怎麼變。">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:locale" content="zh_TW">
@@ -155,7 +155,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <div class="tlw"><svg id="tl" role="img" aria-label="三萬年時間尺，標出現在看的年代"></svg><div id="yrow" hidden><button id="yp" aria-label="上一年">◀</button><input type="range" id="yr" step="1"><button id="yn" aria-label="下一年">▶</button><span id="yl"></span></div></div>
 <div class="stops" id="stops"></div>
 <div id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="introT"><div class="card">
-<div class="pics"><img class="girl" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@327e2653aa40c9e6bf3abe4b264a3abb1b8b7320/img/girl_run_a.webp" alt="追著小黑跑的少女" width="760" height="829"><img class="dog" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@327e2653aa40c9e6bf3abe4b264a3abb1b8b7320/img/dog_run_a.webp" alt="叼著手環繩子跑的小黑" width="760" height="303"></div>
+<div class="pics"><img class="girl" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@100f430b9c8363389bdb26dc7c0b151c1b000d9e/img/girl_run_a.webp" alt="追著小黑跑的少女" width="760" height="829"><img class="dog" src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@100f430b9c8363389bdb26dc7c0b151c1b000d9e/img/dog_run_a.webp" alt="叼著手環繩子跑的小黑" width="760" height="303"></div>
 <h2 id="introT">小黑跑進了三萬年</h2>
 <p class="why">點任何一個地方，<br>就能看到那裡從三萬年前到現在，<br>人和事物怎麼變。</p>
 <p class="lead">1990 年，十三行的考古現場。少女的手環斷了，小黑狗叼著繩子跑掉，一路跑進這張地圖。</p>
@@ -171,7 +171,7 @@ h3::after{content:"";flex:1;border-top:1px solid var(--rule)}
 <div id="banner"><div><div class="by"></div><div class="bt"></div><div class="bs"></div></div></div>
 <aside id="drawer"></aside>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@327e2653aa40c9e6bf3abe4b264a3abb1b8b7320/data_lite.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/yojuhsu/taiwan-30000-years-data@100f430b9c8363389bdb26dc7c0b151c1b000d9e/data_lite.js"></script>
 <script>
 // 追蹤（八之七；口徑：08_上線準備_20261202/06_追蹤口徑_分析與洞察定案_20261202.md v1）
 // ?noga=1 寫在查詢字或井號最後都認，存 sessionStorage，整個分頁不載入 gtag。
@@ -234,11 +234,11 @@ const county=(y,lat,lon)=>{const L_=y==='1685'?E.pop1685:H.pop[y];let c=L_.find(
   if(!c){let bd=1e9;L_.forEach(x=>x.rings.forEach(r=>r.forEach(([a,b])=>{const d=Math.hypot((a-lat)*KLAT,(b-lon)*KLON);if(d<bd&&d<10){bd=d;c=x;}})));}   // 格子中心在海上（澎湖的島與島之間）時，用 10 公里內最近的縣廳
   if(c&&/府城/.test(c.name))return L_.find(x=>x.name===(y==='1893'?'安平縣':'臺灣縣'))||c;return c;};
 // 八站：每站的年代範圍（西元，負數是西元前；距今 = 1950 - 西元）與可以拉的年份
-const BINS=[8000,6000,4500,4000,3500,2500,1800,1000,500], QY=['1685','1811','1893'];
+const BINS=[8000,6000,4500,4000,3500,2500,1800,1000,500,400], QY=['1685','1811','1893'];
 const YEARS={pre:BINS.map(b=>1950-b),dutch:H.years.map(Number),qing:QY.map(Number),jp:YN,pw:PW.map(Y=>Y.y)};
 const yi={pre:0,dutch:0,qing:2,jp:3,pw:Math.max(0,PW.findIndex(Y=>Y.y===1980))};
 const STOPS=[
- {k:'ice',n:'冰期海岸',t:'約兩萬年前',a:1950-20000,b:1950-20000},{k:'pre',n:'史前聚落',t:'8000 到 500 年前',a:1950-8000,b:1950-500},
+ {k:'ice',n:'冰期海岸',t:'約兩萬年前',a:1950-20000,b:1950-20000},{k:'pre',n:'史前聚落',t:'8000 到 400 年前',a:1950-8000,b:1950-400},
  {k:'dutch',n:'荷蘭戶口表',t:'1647 到 1656',a:1647,b:1656},{k:'mz',n:'明鄭',t:'1661 到 1683',a:1661,b:1683},
  {k:'qing',n:'清代登記',t:'1685 到 1893',a:1685,b:1893},{k:'jp',n:'日治戶口',t:'1905 到 1943',a:1905,b:1943},
  {k:'pw',n:'戰後戶籍',t:'1946 到 2010',a:1946,b:2010},{k:'now',n:'今天',t:'2025',a:2025,b:2025}];
@@ -255,6 +255,7 @@ function cellVal(k,i){const h=D.hexes[i];
 function unitsAt(k,i){const Y=k==='jp'?YS[yi.jp]:k==='pw'?PW[yi.pw]:k==='now'?NOW:null;if(!Y)return [];const v=cellV(Y,i);if(!v)return [];
   const r=[];for(let j=2;j<v.length;j+=2)if(j===2||v[j+1]>=5)r.push(Y.units[v[j]].n.replace(/^(.+?[縣市])(.+?[區鄉鎮市])/,'$2'));return r;}
 function curYear(){if(YEARS[cur])return YEARS[cur][yi[cur]];if(cur==='ice')return STOPS[0].a;if(cur==='now')return 2025;return null;}
+const onAt=(s,bp)=>(s.sp||[[s.from,s.to]]).some(([a,b])=>a>=bp&&b<=bp);   // 多段年代（中間有空檔）要逐段判斷
 const preWord=(S,y)=>{const bp=1950-y;return S.sites.every(s=>s.from<bp)?'附近的遺址這時還沒有留下痕跡':'附近的遺址這時沒有留下活動的痕跡';};   // 考古只能說沒有留下痕跡
 const yTxt=y=>y<1600?'距今約 '+(1950-y).toLocaleString()+' 年':y+' 年';
 const dens=k=>['qing','jp','pw','now'].includes(k);
@@ -288,7 +289,7 @@ function drawMarks(k){marks.clearLayers();const d=(la,lo)=>near(la,lo)*1.2,y=cur
   callout(k);}
 // 選的格子旁邊一張小卡：周圍 8 公里在這一站有什麼，圖示加字，不用在蜂窩上找小圖示
 function callout(k){if(sel==null)return;const S=story(sel),y=curYear(),rows=[];const add=(i,t)=>rows.push('<li>'+svgI(i,15)+'<span>'+esc(t)+'</span></li>');
-  if(k==='pre')S.sites.forEach(s=>{const on=s.from>=1950-y&&s.to<=1950-y;add('site',s.n+(s.f.length?'・'+s.f.slice(0,2).join('、'):'')+(on?'':'（距今 '+fmt(s.from)+' 到 '+fmt(s.to)+'）'));});
+  if(k==='pre')S.sites.forEach(s=>{const on=onAt(s,1950-y);add('site',s.n+(s.f.length?'・'+s.f.slice(0,2).join('、'):'')+(on?'':'（距今 '+fmt(s.from)+' 到 '+fmt(s.to)+'）'));});
   if(k==='dutch'){const j=yi.dutch;S.dutch.forEach(s=>add(isDeer(s)?'deer':'she',zh(s)+(s.p[j]>0?' '+fmt(s.p[j])+' 人':s.honly?' 只記屋數':' 沒有數字')+(isDeer(s)?'・鹿場':'')));}
   if(k==='mz'){S.li.forEach(n=>add('camp',n+(/府$/.test(n)?'':'（里）')));S.camps.forEach(n=>add('camp',n+'（營盤）'));}
   if(k==='qing'){S.walls.filter(w=>w.y<=y).forEach(w=>add('seat',w.n+'（圖層記 '+w.y+' 年）'));S.schools.filter(s=>s.y<=(y===1893?1895:y)).forEach(s=>add('book',s.n+' '+s.y));}
@@ -304,7 +305,7 @@ let ICECON=null;function iceConnected(i){if(!ICECON){const g={},key=(a,b)=>Math.
   return ICECON.has(i);}
 function story(i){const h=D.hexes[i],[a,b]=h,RR=8,S={};
   S.land=h[4]>=.5; S.iceLand=h[2]>D.meta.ice_sea; S.iceIsland=S.iceLand&&!iceConnected(i);
-  S.sites=D.sites.filter(s=>s.lat!=null&&!s.hist&&km(a,b,s.lat,s.lon)<RR).map(s=>({raw:s.name,n:s.name.replace(/考古遺址$/,'遺址'),f:X.finds[s.name]||[],c:s.cultures,from:Math.max(...(s.spans||[[s.from,s.to]]).map(x=>x[0]||0)),to:Math.min(...(s.spans||[[s.from,s.to]]).map(x=>x[1]??1e9))})).sort((x,y)=>y.from-x.from);
+  S.sites=D.sites.filter(s=>s.lat!=null&&!s.hist&&km(a,b,s.lat,s.lon)<RR).map(s=>({raw:s.name,n:s.name.replace(/考古遺址$/,'遺址'),f:X.finds[s.name]||[],c:s.cultures,from:Math.max(...(s.spans||[[s.from,s.to]]).map(x=>x[0]||0)),to:Math.min(...(s.spans||[[s.from,s.to]]).map(x=>x[1]??1e9)),sp:(s.spans||[[s.from,s.to]])})).sort((x,y)=>y.from-x.from);
   S.finds=[...new Set(S.sites.flatMap(s=>s.f))];
   S.dutch=H.dutch.filter(s=>s.name&&km(a,b,s.lat,s.lon)<RR); S.deer=S.dutch.filter(isDeer);
   let dy=-1;for(let k=0;k<H.years.length;k++){if(S.dutch.some(s=>s.p[k]>0)){dy=k;break;}}
@@ -398,7 +399,7 @@ function render(){const sbn=document.getElementById('selfBtn');if(sbn)sbn.hidden
   else if(cur==='dutch'&&S.dutch.length){const j=yi.dutch,ps=S.dutch.filter(s=>s.p[j]>0);num=ps.reduce((t,s)=>t+s.p[j],0);
     if(num>0){big='<span class="n">'+fmt(num)+'</span><span class="u">人，'+ps.length+' 社，'+H.years[j]+' 年戶口表</span>';cap=ps.slice(0,4).map(s=>zh(s)+' '+fmt(s.p[j])).join('、')+'（8 公里內）。'+(S.deer.length?'這一帶的社世代獵鹿；1650 年前後，公司把獵場分區、發執照給漢人獵戶，鹿皮多半賣到日本。':'');}
     else{num=null;const ho=S.dutch.some(s=>s.honly);big='<span class="n" style="font-size:26px">'+(ho?'這一區只記屋數':H.years[j]+' 年這裡沒有數字')+'</span>';cap=ho?'卑南這一區的戶口表每一年都只記屋數，沒有人數。':'附近的社這一年沒有報到或沒有回報，換一年看看。';}}
-  else if(cur==='pre'&&S.sites.length){const y=curYear(),on=S.sites.filter(s=>s.from>=1950-y&&s.to<=1950-y);num=null;big='<span class="n" style="font-size:26px">'+(on.length?on.length+' 處遺址有人活動':preWord(S,y))+'</span><span class="u">'+yTxt(y)+'</span>';cap=on.length?on.map(s=>s.n).join('、')+'。':'附近 8 公里的遺址：'+S.sites.map(s=>s.n+'（距今 '+fmt(s.from)+' 起）').join('、')+'。';}
+  else if(cur==='pre'&&S.sites.length){const y=curYear(),on=S.sites.filter(s=>onAt(s,1950-y));num=null;big='<span class="n" style="font-size:26px">'+(on.length?on.length+' 處遺址有人活動':preWord(S,y))+'</span><span class="u">'+yTxt(y)+'</span>';cap=on.length?on.map(s=>s.n).join('、')+'。':'附近 8 公里的遺址：'+S.sites.map(s=>s.n+'（距今 '+fmt(s.from)+' 起）').join('、')+'。';}
   else{big='<span class="n" style="font-size:26px">'+(cc.v?esc(cc.v):'這一站沒有紀錄')+'</span>';cap=st.n+'（'+st.t+'）。'+(cc.v?'':'不代表沒有人，是沒有留下可以畫在這裡的資料。');}
   dr.innerHTML=GRAB()+'<div class="kicker">這 一 格 的 三 萬 年</div><div class="place">'+esc(S.place)+'</div>'
    +'<div class="tags">'+tags(S).map(([t,v])=>'<span class="tag'+(v?' v':'')+'">'+esc(t)+'</span>').join('')+'</div>'
@@ -419,7 +420,7 @@ function countUp(el,to){const t0=performance.now(),T=700;const f=now=>{const t=M
 const BAN={ice:'約兩萬年前　冰期，八仙洞已經有人',pre:'距今八千年起　新石器的村落',dutch:'1624　荷蘭人到大員（今臺南安平）',mz:'1661　鄭成功登陸',qing:'1683　清廷接收臺灣',jp:'1895　割讓日本',pw:'1945　中華民國接收臺灣',now:'2025　今天'};
 function localHead(k,S){const y=curYear();
   if(k==='ice')return S.iceIsland?['冰期時這裡仍是島','跟臺灣之間隔著深海，海面降一百二十公尺也不相連']:S.iceLand?(S.land?['這裡是陸地','臺灣海峽也是陸地，往西走得到今天的福建']:['這裡當時是陸地','今天已經是海']):['這裡是海','海面低一百二十公尺，這裡還在水下'];
-  if(k==='pre'){const on=S.sites.filter(s=>s.from>=1950-y&&s.to<=1950-y);
+  if(k==='pre'){const on=S.sites.filter(s=>onAt(s,1950-y));
     if(on.length)return [on[0].n+(on.length>1?' 等 '+on.length+' 處':''),yTxt(y)+'有人活動'+(on[0].f.length?'；這處遺址各時期合計出土'+on[0].f.slice(0,3).join('、'):'')];
     return S.sites.length?[preWord(S,y),yTxt(y)+'；'+S.sites[0].n+'是距今 '+fmt(S.sites[0].from)+' 到 '+fmt(S.sites[0].to)+' 年']:['附近 8 公里沒有法定遺址','不代表沒有人住過，是沒有指定的遺址'];}
   if(k==='dutch'){const j=yi.dutch,ps=S.dutch.filter(s=>s.p[j]>0);
@@ -482,7 +483,7 @@ function play(){if(sel==null)return;playing=true;sheet(false);document.getElemen
     if(!ys||k==='pre'||k==='dutch'){if(ys)yi[k]=k==='pre'?bestPre():0;setStop(k,true);pt=setTimeout(next,3100);return;}
     yi[k]=0;setStop(k,true);let j=0;const dt=Math.min(900,3000/ys.length);
     const yy=()=>{if(!playing)return;j++;if(j<ys.length){setYear(j);pt=setTimeout(yy,dt);}else pt=setTimeout(next,700);};pt=setTimeout(yy,1500);};}
-function bestPre(){const S=story(sel);let bj=YEARS.pre.length-1,bn=-1;YEARS.pre.forEach((y,j)=>{const n=S.sites.filter(s=>s.from>=1950-y&&s.to<=1950-y).length;if(n>bn){bn=n;bj=j;}});return bj;}
+function bestPre(){const S=story(sel);let bj=YEARS.pre.length-1,bn=-1;YEARS.pre.forEach((y,j)=>{const n=S.sites.filter(s=>onAt(s,1950-y)).length;if(n>bn){bn=n;bj=j;}});return bj;}
 function stopPlay(){if(!playing)return;playing=false;clearTimeout(pt);render();}
 // 版本 37：播放中地圖上的「我自己逛」（Erica 2026-12-03：「也有一個可以隨時切換回來自己選擇的按鈕」）。停在當下那一格與那個年代。GA 事件等【數據】分析與洞察定名
 document.getElementById('selfBtn').onclick=()=>{if(playing&&playSrc)track('tw30k_self_explore',{position:playSrc});stopPlay();};
@@ -502,6 +503,10 @@ const THREADS=[
   {n:'臺南麻豆・麻豆社',la:23.182,lo:120.247,k:'dutch',y:1647,h:'隔壁的蕭壠社人更多，1647 年 1,907 人，是那一年戶口表上有人數的 104 個社裡最多的。'},
   {n:'臺南佳里・蕭壠社',la:23.156,lo:120.180,k:'dutch',y:1647,h:'再往南是新港社，1647 年 980 人。'},
   {n:'臺南新市・新港社',la:23.076,lo:120.283,k:'dutch',y:1647}]},
+ {id:'middag',n:'大肚番王的社',note:'荷蘭文獻只記到番王統轄這一帶的社，沒有畫出邊界',stops:[
+  {n:'臺中大肚・北大肚社',la:24.145,lo:120.545,k:'dutch',y:1647,h:'荷蘭文獻記載，大肚溪北岸到大甲溪之間的社由一位領主統轄，學者稱他大肚番王；1645 年他和荷蘭東印度公司訂約。北大肚社 1647 年 105 人，往北的沙轆社 108 人。'},
+  {n:'臺中沙鹿・沙轆社',la:24.238,lo:120.559,k:'dutch',y:1647,h:'再往北是牛罵社，1647 年 138 人，到 1656 年 243 人。'},
+  {n:'臺中清水・牛罵社',la:24.264,lo:120.559,k:'dutch',y:1656}]},
  {id:'coast',n:'臺江變陸地',stops:[
   {n:'臺南安南',la:23.05,lo:120.17,k:'dutch',y:1647,h:'地圖上的墨線是十七、十八世紀的海岸線，看看這一格在線的哪一邊。往東南七公里多就是府城。'}]},
  {id:'school',n:'書院往北走',stops:[
